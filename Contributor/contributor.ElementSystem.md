@@ -1,12 +1,12 @@
 # 元素系统
 
-> [← 返回索引](index.md)
+> [← 返回索引](contributor.index.md)
 
 ---
 
 > **视角**：本文写给需要修改元素基类行为、按下位标志（pressFlags）或容器事件分发的贡献者与维护者。本文回答了 `Element` 核心字段各管什么、pressFlags 每个位由谁在什么时机检查、`removeFromParent()` 与 `setParent()` 差在哪、改一个 setter 会波及谁。
 
-前置：[项目概述](Overview.md)（类层次图见那篇，本文复述元素侧）。
+前置：[项目概述](contributor.Overview.md)（类层次图见那篇，本文复述元素侧）。
 
 ## Element 基类
 
@@ -31,7 +31,7 @@ protected Element<?> pressOwner;       // 分发期间最深层的按下目标�
 
 ### 关键方法
 
-方法表列出各方法被调用后的效果；其中 `layout()` 是布局流水线的唯一入口，完整机制归 [布局系统](LayoutSystem.md) 权威，此处只给出签名与一句话职责：
+方法表列出各方法被调用后的效果；其中 `layout()` 是布局流水线的唯一入口，完整机制归 [布局系统](contributor.LayoutSystem.md) 权威，此处只给出签名与一句话职责：
 
 | 方法 | 用途 |
 |------|------|
@@ -49,7 +49,7 @@ protected Element<?> pressOwner;       // 分发期间最深层的按下目标�
 | `mouseEntered/mouseExited/mouseMoved(...)` | 悬停回调 |
 | `tick()` | 每帧钩子，默认空实现 |
 
-除了方法，还有两组关键的静态判定。`rectHit` 是不可覆写的矩形命中，命中链的 H0 层建立在它之上；真正允许子类定制形状的唯一覆写点是 `shapeHit`，最终的 `isHit` 等于 `shapeHit` 的结果再与裁剪区判定 `isMouseWithinClipBounds` 相与。命中链的完整层级归 [交互引擎](InteractionManager.md)。
+除了方法，还有两组关键的静态判定。`rectHit` 是不可覆写的矩形命中，命中链的 H0 层建立在它之上；真正允许子类定制形状的唯一覆写点是 `shapeHit`，最终的 `isHit` 等于 `shapeHit` 的结果再与裁剪区判定 `isMouseWithinClipBounds` 相与。命中链的完整层级归 [交互引擎](contributor.InteractionManager.md)。
 
 ### removeFromParent 与 setParent 的区别
 
@@ -110,24 +110,24 @@ element.margin(new Margin(top, right, bottom, left)); // 各边独立设置
 
 ## 不变量
 
-- **setter 才是几何变更的唯一入口**：`width`/`height`/`size`/`margin`/`visible` 等 setter 都会调用 `markDirty()`；直接给字段赋值会跳过脏标记，父容器不会重排，界面停留在旧几何上。这条同样写在 [布局系统](LayoutSystem.md) 的不变量里，两处必须一致。
+- **setter 才是几何变更的唯一入口**：`width`/`height`/`size`/`margin`/`visible` 等 setter 都会调用 `markDirty()`；直接给字段赋值会跳过脏标记，父容器不会重排，界面停留在旧几何上。这条同样写在 [布局系统](contributor.LayoutSystem.md) 的不变量里，两处必须一致。
 - **`markDirty()` 沿父链冒泡、`layout()` 单点执行**：脏标记传播到根为止，实际执行重排的只有 `Element.layout()` 一个入口（源码中不存在 `layoutElement()` 这样的方法，也不应自行添加）。
 - **`CAPTURE_SCROLL` 没有消费端**：位已定义（`1 << 2`）但 InteractionManager 滚轮路径不读取它，该位目前不产生任何效果；若要补上消费端，需同时更新本文。
-- **命中链 H0 不可覆写**：`rectHit` 是静态方法，子类只能覆写 `shapeHit`，最终 `isHit` 还要叠裁剪判定——削弱这一点会动摇整条命中链的根（命中链语义见 [交互引擎](InteractionManager.md)）。
+- **命中链 H0 不可覆写**：`rectHit` 是静态方法，子类只能覆写 `shapeHit`，最终 `isHit` 还要叠裁剪判定——削弱这一点会动摇整条命中链的根（命中链语义见 [交互引擎](contributor.InteractionManager.md)）。
 - **`onOutsideInteraction()` 只响应明确输入**：点击、松开、拖拽、滚轮落在浮层外时由 InteractionManager 调用，悬停有意不触发；把悬停也接进来会破坏「先关闭后分发」的时序。
 
 ## 改动波及
 
 - 改 `pressFlags()` 的默认位，全部组件的按下行为一起变——BLOCK 位一开，InteractionManager 的右键与悬停判定立刻改道。
-- 改 `markDirty()` 或 `layout()` 的语义，会波及三种容器的测量排列与所有组件的尺寸，详见 [布局系统](LayoutSystem.md)。
-- 改 `removeFromParent()` 的摘除条件，会波及覆盖层推入路径：迁移元素时若不再摘除，旧容器会继续绘制已迁出的子元素（渲染与输入的两棵树如何分工见 [根树与层级系统](RootTreeAndLayers.md)）。
-- 改 `dispatchToTopmost` 的「首个消费者获胜」规则，会波及嵌套容器内的点击目标选择与 `pressOwner` 记录，下游行为由 [交互引擎](InteractionManager.md) 描述。
-- 改 `OverlayElement.close()`（含 `releasePressOwnerIfOwnerIs` 的按下清理），会波及 SelectDropdown 等覆盖层组件的关闭时序，详见 [覆盖层系统](OverlaySystem.md)。
+- 改 `markDirty()` 或 `layout()` 的语义，会波及三种容器的测量排列与所有组件的尺寸，详见 [布局系统](contributor.LayoutSystem.md)。
+- 改 `removeFromParent()` 的摘除条件，会波及覆盖层推入路径：迁移元素时若不再摘除，旧容器会继续绘制已迁出的子元素（渲染与输入的两棵树如何分工见 [根树与层级系统](contributor.RootTreeAndLayers.md)）。
+- 改 `dispatchToTopmost` 的「首个消费者获胜」规则，会波及嵌套容器内的点击目标选择与 `pressOwner` 记录，下游行为由 [交互引擎](contributor.InteractionManager.md) 描述。
+- 改 `OverlayElement.close()`（含 `releasePressOwnerIfOwnerIs` 的按下清理），会波及 SelectDropdown 等覆盖层组件的关闭时序，详见 [覆盖层系统](contributor.OverlaySystem.md)。
 
 ## 相关文档
 
-- [布局系统](LayoutSystem.md) — 脏标记流水线、坐标系统与容器的完整机制。
-- [交互引擎](InteractionManager.md) — 命中链、事件分发、焦点与捕获的权威说明。
-- [覆盖层系统](OverlaySystem.md) — OverlayElement 生命周期如何扩展元素模型。
-- [项目概述](Overview.md) — 继承层次总图与组件清单。
-- [Developer: 核心概念](../Developer/CoreConcepts.md) — 只想在界面里摆放控件时的使用侧入口
+- [布局系统](contributor.LayoutSystem.md) — 脏标记流水线、坐标系统与容器的完整机制。
+- [交互引擎](contributor.InteractionManager.md) — 命中链、事件分发、焦点与捕获的权威说明。
+- [覆盖层系统](contributor.OverlaySystem.md) — OverlayElement 生命周期如何扩展元素模型。
+- [项目概述](contributor.Overview.md) — 继承层次总图与组件清单。
+- [Developer: 核心概念](../Developer/developer.CoreConcepts.md) — 只想在界面里摆放控件时的使用侧入口

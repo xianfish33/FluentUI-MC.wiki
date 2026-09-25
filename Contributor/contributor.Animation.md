@@ -1,6 +1,6 @@
 # 动画系统
 
-> [← 返回索引](index.md)
+> [← 返回索引](contributor.index.md)
 >
 > **视角**：本文写给要给组件加动效、或想改动画机制本身的贡献者——`Animator` 的时间源、懒更新与每帧取值是本文的机制范围，曲线取值表不在其中。本文回答了动画时间从哪来、为什么渲染里不调 `get()` 动画就不动、增删 `Easing` 成员会破坏哪些组件、改时间源会波及哪些持有者。
 
@@ -31,7 +31,7 @@ boolean running = anim.isRunning(); // 同样触发懒推进
 
 `animate(from, to, ms, e)` 每次调用都重置 `value = from` 并刷新起始时间（打断进行中的动画、从头开始）；`to(target, ms, e)` 则以**当前值**为起点接力到目标（适合 hover 反向回弹）；`set(v)` 直接赋值并令 `running = false`。进度完成时 `running` 自动归 false，`get()` 停在终点值。
 
-Easing 字段的默认值是 `Easing.EASE_OUT_CUBIC`，但实际生效的曲线由每次 `animate`/`to` 传入的参数决定。`Easing` 枚举现有 8 项，**完整取值表见 [Developer: 动画](../Developer/Animation.md)**。
+Easing 字段的默认值是 `Easing.EASE_OUT_CUBIC`，但实际生效的曲线由每次 `animate`/`to` 传入的参数决定。`Easing` 枚举现有 8 项，**完整取值表见 [Developer: 动画](../Developer/developer.Animation.md)**。
 
 ---
 
@@ -57,10 +57,10 @@ Easing 字段的默认值是 `Easing.EASE_OUT_CUBIC`，但实际生效的曲线�
 
 - **改时间源**（例如换成 tick 计数、`System.nanoTime()` 或游戏时间）会波及所有持有 `Animator` 字段的组件——至少包括 `Button`、`ItemView`、`Toggle`、`Slider`、`SelectDropdown`、`AutoCompleteBox`（下拉高度动画）——它们的动画时长语义会一起变。
 - **改 `update()` 的进度公式**（钳制方式、完成条件）会波及每一个在渲染路径调 `get()` 的组件。
-- **增删 `Easing` 枚举成员**是编译期破坏性改动：所有显式引用该常量的组件都要跟着改；曲线取值表见 [Developer: 动画](../Developer/Animation.md)，改枚举时同步那一份。
+- **增删 `Easing` 枚举成员**是编译期破坏性改动：所有显式引用该常量的组件都要跟着改；曲线取值表见 [Developer: 动画](../Developer/developer.Animation.md)，改枚举时同步那一份。
 
 ## 相关文档
 
-- [工具类](Utilities.md) — `Colors.lerp` 消费 `Animator.get()` 的进度做颜色动画
-- [Developer: 动画](../Developer/Animation.md) — 缓动曲线权威取值表与使用教程
-- [交互引擎](InteractionManager.md) — 事件如何路由到组件（动画本身不在其中）
+- [工具类](contributor.Utilities.md) — `Colors.lerp` 消费 `Animator.get()` 的进度做颜色动画
+- [Developer: 动画](../Developer/developer.Animation.md) — 缓动曲线权威取值表与使用教程
+- [交互引擎](contributor.InteractionManager.md) — 事件如何路由到组件（动画本身不在其中）

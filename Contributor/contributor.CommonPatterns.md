@@ -1,10 +1,10 @@
 # 常见实现模式
 
-> [← 返回索引](index.md)
+> [← 返回索引](contributor.index.md)
 >
 > **视角**：要向框架**添加新组件、写自定义容器、扩展开层与碰撞**的贡献者——本文说明新代码该长什么样、按什么流程落进框架。本文回答了添加组件的完整可执行步骤、自定义布局容器的实现契约、碰撞该覆写哪个方法、覆盖层浮层怎么推怎么关、组件内动画怎么接。
 
-前置：[元素系统](ElementSystem.md)（基类字段与事件签名）、[布局系统](LayoutSystem.md)（measure/arrange 契约）。
+前置：[元素系统](contributor.ElementSystem.md)（基类字段与事件签名）、[布局系统](contributor.LayoutSystem.md)（measure/arrange 契约）。
 
 ---
 
@@ -23,7 +23,7 @@
 2. **实现必要方法**：
    - `measure()` — 测量自身尺寸；固定尺寸留空实现（`Button` 即如此）
    - `extractRenderState()` — 绘制组件，入口处做 `visible`/`font` 空值守卫，并先调 `layout()`
-   - 事件方法 — 按需覆写 `mouseClicked`、`mouseReleased`、`mouseDragged`、`mouseScrolled`、`mouseEntered`、`mouseMoved`、`mouseExited`（签名以 [元素系统](ElementSystem.md) 为准）
+   - 事件方法 — 按需覆写 `mouseClicked`、`mouseReleased`、`mouseDragged`、`mouseScrolled`、`mouseEntered`、`mouseMoved`、`mouseExited`（签名以 [元素系统](contributor.ElementSystem.md) 为准）
 
 3. **添加到 component 包**：`xianfish.fluentui.client.ui.component`
 
@@ -82,7 +82,7 @@ public class ColorSwatch extends Element<ColorSwatch> {
 
 ## 创建自定义布局容器
 
-内置容器不够用时，继承 `LayoutElement` 写自己的容器——**契约是 `measure` 只算尺寸、`arrange` 只摆位置、绘制交给子元素递归完成**，公式细节见 [布局系统](LayoutSystem.md)。下面的骨架按此契约写成，`children` 是 `LayoutElement` 的受保护子列表，`child.layout()` 用于在读尺寸前把子元素算稳：
+内置容器不够用时，继承 `LayoutElement` 写自己的容器——**契约是 `measure` 只算尺寸、`arrange` 只摆位置、绘制交给子元素递归完成**，公式细节见 [布局系统](contributor.LayoutSystem.md)。下面的骨架按此契约写成，`children` 是 `LayoutElement` 的受保护子列表，`child.layout()` 用于在读尺寸前把子元素算稳：
 
 ```java
 public class MyLayout extends LayoutElement<MyLayout> {
@@ -115,7 +115,7 @@ public class MyLayout extends LayoutElement<MyLayout> {
 }
 ```
 
-**特殊情况**：`autoWidth`/`autoHeight` 不打开时，容器保持构造时给的尺寸，`measure` 只读不写。`measure` 里之所以要先 `child.layout()`，是因为子元素可能刚被改过还没重排，不先算稳读到的是旧尺寸。机制细节对照 [布局系统](LayoutSystem.md)。
+**特殊情况**：`autoWidth`/`autoHeight` 不打开时，容器保持构造时给的尺寸，`measure` 只读不写。`measure` 里之所以要先 `child.layout()`，是因为子元素可能刚被改过还没重排，不先算稳读到的是旧尺寸。机制细节对照 [布局系统](contributor.LayoutSystem.md)。
 
 ---
 
@@ -131,7 +131,7 @@ public class MyLayout extends LayoutElement<MyLayout> {
 }
 ```
 
-**重要**：`shapeHit` 是 **H1——唯一允许覆写的命中点**，且只涉及「形状」，不涉及裁剪与树。`isHit` 是**静态**的 L1 统一谓词（形状命中 ∩ 祖先裁剪链），它内部经由 `shapeHit` 取值——你覆写 `shapeHit` 后，分发门控、外部关闭、阻断判定**自动**采用你覆写后的新形状，不存在也不需要「覆盖 `isHit`」——它是静态方法，本就无法覆写。完整分层表（H0/H1/L1/H3/L3 各管什么）见 [交互引擎](InteractionManager.md)。
+**重要**：`shapeHit` 是 **H1——唯一允许覆写的命中点**，且只涉及「形状」，不涉及裁剪与树。`isHit` 是**静态**的 L1 统一谓词（形状命中 ∩ 祖先裁剪链），它内部经由 `shapeHit` 取值——你覆写 `shapeHit` 后，分发门控、外部关闭、阻断判定**自动**采用你覆写后的新形状，不存在也不需要「覆盖 `isHit`」——它是静态方法，本就无法覆写。完整分层表（H0/H1/L1/H3/L3 各管什么）见 [交互引擎](contributor.InteractionManager.md)。
 
 改完后点「圆角外、外接矩形内」的角落自测：组件应当毫无反应。
 
@@ -214,7 +214,7 @@ public class AnimatedButton extends Button {
 
 ### 缓动函数
 
-可选的缓动曲线、各自形状与默认值的**取值表见 [Developer: 动画](../Developer/Animation.md)**，本文不另立一份会漂移的副本；`Animator` 的时间源与懒更新机制（为什么必须每帧 `get()`）见 [动画系统](Animation.md)。
+可选的缓动曲线、各自形状与默认值的**取值表见 [Developer: 动画](../Developer/developer.Animation.md)**，本文不另立一份会漂移的副本；`Animator` 的时间源与懒更新机制（为什么必须每帧 `get()`）见 [动画系统](contributor.Animation.md)。
 
 ---
 
@@ -223,21 +223,21 @@ public class AnimatedButton extends Button {
 - **命中只覆写 `shapeHit`**：`rectHit`（H0）不可覆写，`isHit`（L1）是静态谓词——绕过它们另写一套命中判断，会与分发门控、外部关闭、阻断判定脱节。
 - **添加组件的三步落点不变**：新组件必须进 `component` 包、必须继承四类基类之一、必须过 `measure`/`extractRenderState` 契约——不要发明第五种基类或把组件散落到其他包。
 - **`OverlayElement` 不长子列表**：不要为了「方便」给它加 `addChild`；浮层的内容组织方式（字段持有 or 推入布局容器）是全框架一致的约定。
-- **本文不养缓动表**：曲线取值只链 [Developer: 动画](../Developer/Animation.md)，防止两份表漂移。
+- **本文不养缓动表**：曲线取值只链 [Developer: 动画](../Developer/developer.Animation.md)，防止两份表漂移。
 
 ### 连带影响
 
-- **改 `measure`/`arrange`/`layout` 契约**，本文全部示例与所有按此流程添加的组件一起失效，[布局系统](LayoutSystem.md) 的公式章也要同步。
-- **改 `shapeHit`/`isHit` 的语义或分层命名**，波及本文「扩展碰撞检测」一节与 [交互引擎](InteractionManager.md) 的分层表；所有覆写过 `shapeHit` 的组件（如 `SelectDropdown` 的下拉面板）行为也随之变化。
+- **改 `measure`/`arrange`/`layout` 契约**，本文全部示例与所有按此流程添加的组件一起失效，[布局系统](contributor.LayoutSystem.md) 的公式章也要同步。
+- **改 `shapeHit`/`isHit` 的语义或分层命名**，波及本文「扩展碰撞检测」一节与 [交互引擎](contributor.InteractionManager.md) 的分层表；所有覆写过 `shapeHit` 的组件（如 `SelectDropdown` 的下拉面板）行为也随之变化。
 - **改 `OverlayElement` 的推入/关闭钩子**（`pushToActiveManager`、`close`、`dismissOnOutsideClick`），波及 `CustomPopup` 示例与 `ContextMenu`、`SelectDropdown`、`AutoCompleteBox`、`MessageFlyout` 等全部浮层子类。
-- **改 `Animator` 机制**，波及本文动画示例与所有持字段的组件，机制细节见 [动画系统](Animation.md)。
+- **改 `Animator` 机制**，波及本文动画示例与所有持字段的组件，机制细节见 [动画系统](contributor.Animation.md)。
 
 ## 相关文档
 
-- [元素系统](ElementSystem.md) — Element 基类定义与事件签名
-- [布局系统](LayoutSystem.md) — measure/arrange 契约与容器公式
-- [交互引擎](InteractionManager.md) — 碰撞分层权威（H0/H1/L1/H3/L3）
-- [动画系统](Animation.md) — Animator 机制与不变量
-- [Developer: 常见使用模式](../Developer/QuickStart.md#常见使用模式) — 用户向模式（配对阅读，别走错门）
-- [Developer: 动画](../Developer/Animation.md) — 缓动曲线取值表
-- [UI 组件](../Developer/Components.md) — 现成控件的构造与事件；只想用框架搭界面时看用户向的两篇
+- [元素系统](contributor.ElementSystem.md) — Element 基类定义与事件签名
+- [布局系统](contributor.LayoutSystem.md) — measure/arrange 契约与容器公式
+- [交互引擎](contributor.InteractionManager.md) — 碰撞分层权威（H0/H1/L1/H3/L3）
+- [动画系统](contributor.Animation.md) — Animator 机制与不变量
+- [Developer: 常见使用模式](../Developer/developer.QuickStart.md#常见使用模式) — 用户向模式（配对阅读，别走错门）
+- [Developer: 动画](../Developer/developer.Animation.md) — 缓动曲线取值表
+- [UI 组件](../Developer/developer.Components.md) — 现成控件的构造与事件；只想用框架搭界面时看用户向的两篇

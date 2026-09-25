@@ -8,18 +8,18 @@
 
 | 文档 | 内容 | 适合 |
 |------|------|------|
-| [项目概述](Overview.md) | 项目定位、核心特性、源码结构 | 所有读者 |
-| [元素系统](ElementSystem.md) | Element 基类、自界定泛型、pressFlags | 所有读者 |
-| [布局系统](LayoutSystem.md) | 惰性布局、坐标系统、OverflowMode、容器 | 所有读者 |
-| [交互引擎](InteractionManager.md) | InteractionManager、H0/H1/L1/H3/L3/H5 碰撞检测、分发优先级 | 深入理解输入 |
-| [覆盖层系统](OverlaySystem.md) | OverlayTree 多根森林、OverlayManager、模态语义 | 深入理解浮动元素 |
-| [根树与层级系统](RootTreeAndLayers.md) | 所有权模型、渲染/输入流水线 | 理解整体架构 |
-| [动画系统](Animation.md) | Animator、缓动函数 | 添加动画效果 |
-| [工具类](Utilities.md) | Colors、UIRenderUtil | 颜色操作 |
-| [关键设计决策](DesignDecisions.md) | 7 项核心设计决策及其理由 | 架构评审 |
-| [如何使用](../Developer/UsageGuide.md) | 快速上手、组件示例、布局示例 | 快速入门 |
-| [常见实现模式](CommonPatterns.md) | 添加组件、自定义布局、扩展碰撞检测 | 扩展框架 |
-| [常见问题](FAQ.md) | 内部实现原理、设计选择 | 疑难解答 |
+| [项目概述](contributor.Overview.md) | 项目定位、核心特性、源码结构 | 所有读者 |
+| [元素系统](contributor.ElementSystem.md) | Element 基类、自界定泛型、pressFlags | 所有读者 |
+| [布局系统](contributor.LayoutSystem.md) | 惰性布局、坐标系统、OverflowMode、容器 | 所有读者 |
+| [交互引擎](contributor.InteractionManager.md) | InteractionManager、H0/H1/L1/H3/L3/H5 碰撞检测、分发优先级 | 深入理解输入 |
+| [覆盖层系统](contributor.OverlaySystem.md) | OverlayTree 多根森林、OverlayManager、模态语义 | 深入理解浮动元素 |
+| [根树与层级系统](contributor.RootTreeAndLayers.md) | 所有权模型、渲染/输入流水线 | 理解整体架构 |
+| [动画系统](contributor.Animation.md) | Animator、缓动函数 | 添加动画效果 |
+| [工具类](contributor.Utilities.md) | Colors、UIRenderUtil | 颜色操作 |
+| [关键设计决策](contributor.DesignDecisions.md) | 7 项核心设计决策及其理由 | 架构评审 |
+| [如何使用](../Developer/developer.UsageGuide.md) | 快速上手、组件示例、布局示例 | 快速入门 |
+| [常见实现模式](contributor.CommonPatterns.md) | 添加组件、自定义布局、扩展碰撞检测 | 扩展框架 |
+| [常见问题](contributor.FAQ.md) | 内部实现原理、设计选择 | 疑难解答 |
 
 ---
 

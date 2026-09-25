@@ -1,10 +1,10 @@
 # 颜色与工具
 
-> [← 返回索引](index.md)
+> [← 返回索引](developer.index.md)
 >
 > **视角**：本文写给要在组件里做配色、渐变、遮罩的**使用侧开发者**：什么时候拿 `Colors`、什么时候拿 `UIRenderUtil`、每个常量与方法的真实行为是什么。本文回答了 `lerp` 到底插几个通道、`darken` 对半透明色做了什么（含一处注释与实现不一致的已知疑惑）、`alpha()` 是覆盖还是缩放、两套常量怎么选。
 
-前置：[核心概念](CoreConcepts.md)。
+前置：[核心概念](developer.CoreConcepts.md)。
 
 ---
 
@@ -55,7 +55,7 @@ int darker = Colors.darken(color, 0.3f);   // t=0 原样，t=1 纯不透明黑
 
 `darken(color, t)` 先把 `t` 钳到 `[0, 1]`，然后执行 `lerp(color, 0xFF000000, t)`——朝**不透明**的纯黑 `0xFF000000` 插值。
 
-拿一个**带透明度**的色（alpha 不是 0xFF）调 `darken` 时，`t` 钳 0–1 后走向 `0xFF000000` 插值，由于 `lerp` 四通道都插，alpha 也从原值朝 255 走——半透明黑压暗后会**变得更不透明**。方法头注释写的是"向黑色加深（**保留透明度不变**）"，与实现不符，属已知的注释失真；想要"只压 RGB、锁死 alpha"的语义，现有 `darken` 不提供，需要自己 mask 或用别的写法。验证很直接：`darken(0x80000000, 1f)` 返回 `0xFF000000`（alpha 从 0x80 变 0xFF），与注释字面矛盾——以代码行为为准写文档与调用，机制细节与注释实现差异的深挖在[工具类](../Contributor/Utilities.md)。
+拿一个**带透明度**的色（alpha 不是 0xFF）调 `darken` 时，`t` 钳 0–1 后走向 `0xFF000000` 插值，由于 `lerp` 四通道都插，alpha 也从原值朝 255 走——半透明黑压暗后会**变得更不透明**。方法头注释写的是"向黑色加深（**保留透明度不变**）"，与实现不符，属已知的注释失真；想要"只压 RGB、锁死 alpha"的语义，现有 `darken` 不提供，需要自己 mask 或用别的写法。验证很直接：`darken(0x80000000, 1f)` 返回 `0xFF000000`（alpha 从 0x80 变 0xFF），与注释字面矛盾——以代码行为为准写文档与调用，机制细节与注释实现差异的深挖在[工具类](../Contributor/contributor.Utilities.md)。
 
 ---
 
@@ -87,7 +87,7 @@ int darker = Colors.darken(color, 0.3f);   // t=0 原样，t=1 纯不透明黑
 int semi = UIRenderUtil.alpha(0xFF3B82F6, 0.5f);   // 不透明蓝 → alpha 变 0x80
 ```
 
-`alpha(color, factor)` 把颜色**当前的 alpha 乘以 `factor`** 再写回，RGB 不动。对不透明色，`0.5f` 得半透明；对**已经半透明**的色，是"再乘一层"（`0.5` 的一半是 `0.25`），不是"设成 50%"——想要设定语义请自己算好 factor 或直接换常量。方法参数名叫 `alpha` 容易被读成"设为该 alpha"，按乘法理解才对——`alpha()` 的实现体里就是 `Math.round(alpha * ((color >> 24) & 0xFF))`，确是乘积；工具类机制的更多细节见[工具类](../Contributor/Utilities.md)。
+`alpha(color, factor)` 把颜色**当前的 alpha 乘以 `factor`** 再写回，RGB 不动。对不透明色，`0.5f` 得半透明；对**已经半透明**的色，是"再乘一层"（`0.5` 的一半是 `0.25`），不是"设成 50%"——想要设定语义请自己算好 factor 或直接换常量。方法参数名叫 `alpha` 容易被读成"设为该 alpha"，按乘法理解才对——`alpha()` 的实现体里就是 `Math.round(alpha * ((color >> 24) & 0xFF))`，确是乘积；工具类机制的更多细节见[工具类](../Contributor/contributor.Utilities.md)。
 
 ### lerpColor：四通道插值
 
@@ -100,11 +100,11 @@ int semi = UIRenderUtil.alpha(0xFF3B82F6, 0.5f);   // 不透明蓝 → alpha 变
 1. **`lerp` 与 `lerpColor` 都是四通道含 alpha**。任何"只插 RGB"的改法都破坏颜色动画的透明度渐变。
 2. **`darken` 的行为按代码不按注释**：`t` 钳 0–1、向 `0xFF000000` 四通道 lerp，半透明输入 alpha 会变大；注释"保留透明度不变"与实现不一致是**已知疑惑**，调用方若需锁 alpha 必须自己处理。
 3. **`alpha()` 是乘法缩放**，对半透明输入是叠乘不是设值。
-4. **两篇常量真值同源**：本页两张表逐行核对过 `Colors.java` 与 `UIRenderUtil.java` 全文；[工具类](../Contributor/Utilities.md)的机制深挖可各留真值表，但取值不得与本页矛盾，改源码常量时两篇同步。
+4. **两篇常量真值同源**：本页两张表逐行核对过 `Colors.java` 与 `UIRenderUtil.java` 全文；[工具类](../Contributor/contributor.Utilities.md)的机制深挖可各留真值表，但取值不得与本页矛盾，改源码常量时两篇同步。
 
 ### 连带影响
 
-- **改 `Colors.lerp` 的通道数或拼装顺序**：波及所有颜色动画（`Animation.md` 的示例、`Button`/`ItemView` 的悬停插值、一切 `lerp(normal, hover, t)` 调用点）——透明渐变会变跳变或错位。
+- **改 `Colors.lerp` 的通道数或拼装顺序**：波及所有颜色动画（`developer.Animation.md` 的示例、`Button`/`ItemView` 的悬停插值、一切 `lerp(normal, hover, t)` 调用点）——透明渐变会变跳变或错位。
 - **改 `darken` 的目标色或钳制**：波及所有压暗调用；若把目标从 `0xFF000000` 改成保留 alpha 的写法，注释与实现的已知疑惑消失，但既有依赖"压暗同时变实"的视觉要复测。
 - **改任一常量字面值**：波及该常量的全部引用组件；同值双名（如 `BLACK_50` 与 `COLOR_BLACK_SEMI`）只改一边会造成两处遮罩深浅不一致——改时全库搜十六进制值。
 - **改 `alpha()` 的乘法语义**：波及淡出/遮罩叠乘的组件，把乘法改成设值会让半透明输入的叠乘效果消失。
@@ -114,6 +114,6 @@ int semi = UIRenderUtil.alpha(0xFF3B82F6, 0.5f);   // 不透明蓝 → alpha 变
 
 ## 相关文档
 
-- [动画](Animation.md) — `Animator` 与 `Colors.lerp` 配对做颜色动画
-- [核心概念](CoreConcepts.md) — 链式 API 与元素层次
-- [工具类](../Contributor/Utilities.md) — 工具类机制与注释实现差异的深挖（常量真值与本页同源核对）
+- [动画](developer.Animation.md) — `Animator` 与 `Colors.lerp` 配对做颜色动画
+- [核心概念](developer.CoreConcepts.md) — 链式 API 与元素层次
+- [工具类](../Contributor/contributor.Utilities.md) — 工具类机制与注释实现差异的深挖（常量真值与本页同源核对）

@@ -1,6 +1,6 @@
 # 项目概述与源码结构
 
-> [← 返回索引](index.md)
+> [← 返回索引](contributor.index.md)
 >
 > **视角**：本文写给第一次接触 FluentUI 源码、需要定位「该改哪个目录、类怎么继承」的贡献者与维护者。本文回答了这个框架由哪几大子系统组成、15 个组件挂在哪个基类下、改一处会波及哪里。
 
@@ -13,10 +13,10 @@ FluentUI 是一个**客户端 Fabric Minecraft 模组**，提供了一套完整�
 框架有五个贯穿全书的核心特性：
 
 - **自渲染**：所有 UI 元素通过 `GuiGraphicsExtractor` 自行绘制，绕过了 Minecraft 原生的 widget 系统，所以每个 `Element` 都负责自己的像素。
-- **单一事件入口**：所有鼠标、键盘、焦点与覆盖层路由都经过 [InteractionManager](InteractionManager.md)，Screen 只做转发。
-- **惰性布局**：元素仅在 `dirty` 标志被置位时才重新测量与排列，机制详见 [布局系统](LayoutSystem.md)。
-- **覆盖层树**：工具提示、上下文菜单、对话框等浮动元素挂在一棵多根森林上，推送与渲染语义见 [覆盖层系统](OverlaySystem.md)。
-- **链式 API**：每个 setter 通过自界定泛型返回具体的子类型，支持流畅的构建器写法；泛型取舍的背景记录在 [设计决策](DesignDecisions.md)。
+- **单一事件入口**：所有鼠标、键盘、焦点与覆盖层路由都经过 [InteractionManager](contributor.InteractionManager.md)，Screen 只做转发。
+- **惰性布局**：元素仅在 `dirty` 标志被置位时才重新测量与排列，机制详见 [布局系统](contributor.LayoutSystem.md)。
+- **覆盖层树**：工具提示、上下文菜单、对话框等浮动元素挂在一棵多根森林上，推送与渲染语义见 [覆盖层系统](contributor.OverlaySystem.md)。
+- **链式 API**：每个 setter 通过自界定泛型返回具体的子类型，支持流畅的构建器写法；泛型取舍的背景记录在 [设计决策](contributor.DesignDecisions.md)。
 
 ## 源码结构
 
@@ -67,7 +67,7 @@ FluentUI/
 
 ## 类层次结构
 
-元素体系由 `Element` 分出四条支线：布局容器、可悬浮元素、可聚焦元素、可作覆盖层的元素。下图是全模块唯一的继承权威；[元素系统](ElementSystem.md) 会展开元素侧的细节，但不与这张图冲突：
+元素体系由 `Element` 分出四条支线：布局容器、可悬浮元素、可聚焦元素、可作覆盖层的元素。下图是全模块唯一的继承权威；[元素系统](contributor.ElementSystem.md) 会展开元素侧的细节，但不与这张图冲突：
 
 ```
 Element<T>                              # 根基类
@@ -107,15 +107,15 @@ Element<T>                              # 根基类
 
 ### 连带影响
 
-- 调整某个组件的父类（例如让 Tooltip 改挂 OverlayElement），会同时改变它的悬浮能力、覆盖层推送方式与命中分发路径，波及 [元素系统](ElementSystem.md) 的字段说明和该组件的开发文档。
-- 往 `ui/element/layout/` 新增一种容器，需要在本文源码结构、类层次图、[布局系统](LayoutSystem.md) 的容器小节三处同步，否则读者会以为布局只有三种容器。
-- 修改 `Element` 的核心字段或 `layout()` 语义，会波及全部 15 个组件与三棵渲染/输入流水线，见 [元素系统](ElementSystem.md) 与 [根树与层级系统](RootTreeAndLayers.md)。
-- 修改 `InteractionManager` 的路由规则（525 行是全仓最大的单文件），波及 [交互引擎](InteractionManager.md) 与 [覆盖层系统](OverlaySystem.md) 的行为描述。
+- 调整某个组件的父类（例如让 Tooltip 改挂 OverlayElement），会同时改变它的悬浮能力、覆盖层推送方式与命中分发路径，波及 [元素系统](contributor.ElementSystem.md) 的字段说明和该组件的开发文档。
+- 往 `ui/element/layout/` 新增一种容器，需要在本文源码结构、类层次图、[布局系统](contributor.LayoutSystem.md) 的容器小节三处同步，否则读者会以为布局只有三种容器。
+- 修改 `Element` 的核心字段或 `layout()` 语义，会波及全部 15 个组件与三棵渲染/输入流水线，见 [元素系统](contributor.ElementSystem.md) 与 [根树与层级系统](contributor.RootTreeAndLayers.md)。
+- 修改 `InteractionManager` 的路由规则（525 行是全仓最大的单文件），波及 [交互引擎](contributor.InteractionManager.md) 与 [覆盖层系统](contributor.OverlaySystem.md) 的行为描述。
 
 ## 相关文档
 
-- 深入了解 [元素系统](ElementSystem.md) — 所有 UI 对象的基础与 pressFlags 说明。
-- 了解 [布局系统](LayoutSystem.md) — 脏标记、坐标系与三种容器的组织方式。
-- 理解 [交互引擎](InteractionManager.md) — 输入事件如何路由（含命中链与焦点）。
-- 了解 [根树与层级系统](RootTreeAndLayers.md) — 两棵树如何在 Screen 汇合。
-- [Developer: 快速开始](../Developer/QuickStart.md) — 只想在界面里摆放控件时的使用侧入口
+- 深入了解 [元素系统](contributor.ElementSystem.md) — 所有 UI 对象的基础与 pressFlags 说明。
+- 了解 [布局系统](contributor.LayoutSystem.md) — 脏标记、坐标系与三种容器的组织方式。
+- 理解 [交互引擎](contributor.InteractionManager.md) — 输入事件如何路由（含命中链与焦点）。
+- 了解 [根树与层级系统](contributor.RootTreeAndLayers.md) — 两棵树如何在 Screen 汇合。
+- [Developer: 快速开始](../Developer/developer.QuickStart.md) — 只想在界面里摆放控件时的使用侧入口

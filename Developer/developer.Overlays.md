@@ -1,10 +1,10 @@
 # 覆盖层与浮动元素
 
-> [← 返回索引](index.md)
+> [← 返回索引](developer.index.md)
 
 > **视角**：本文写给要在自己屏幕里弹出下拉、右键菜单、对话框、提示气泡的**使用侧开发者**。本文回答了一块浮层推上去之后到底挡不挡鼠标、点外面关不关，由哪两个标志决定；`overlays().push` 的各个入口把默认值定成了什么；为什么鼠标悬停扫过浮层外部它却不关。
 
-前置：读过 [快速开始](QuickStart.md) 并持有 `interactionManager` 字段。
+前置：读过 [快速开始](developer.QuickStart.md) 并持有 `interactionManager` 字段。
 
 ---
 
@@ -17,7 +17,7 @@
 - **渲染**按加入顺序走：根先画、后加入的盖在先加入的上面，每个根内部父节点先画、子节点后画；
 - **输入**按最上层优先的深度优先搜索走：最后推入的根最先拿到事件。
 
-这两个方向互逆——渲染自下而上盖，输入自上而下收（`OverlayManager.renderOverlay` 的实现注释）。浮层树的结构与遍历细节见[覆盖层系统](../Contributor/OverlaySystem.md)。
+这两个方向互逆——渲染自下而上盖，输入自上而下收（`OverlayManager.renderOverlay` 的实现注释）。浮层树的结构与遍历细节见[覆盖层系统](../Contributor/contributor.OverlaySystem.md)。
 
 ---
 
@@ -37,7 +37,7 @@ InteractionManager      ← 仅输入路由：分发 / 清扫 / 命中（overlay
                            不提供浮层推入／移除转发
 ```
 
-`overlays()` 返回 Screen 持有的浮层管理器（借用引用）——浮层的推入／移除经此访问，`InteractionManager` 本类不代持；Screen 与 `OverlayManager` 的构造归属见[根树与层级系统](../Contributor/RootTreeAndLayers.md)。
+`overlays()` 返回 Screen 持有的浮层管理器（借用引用）——浮层的推入／移除经此访问，`InteractionManager` 本类不代持；Screen 与 `OverlayManager` 的构造归属见[根树与层级系统](../Contributor/contributor.RootTreeAndLayers.md)。
 
 ### 手动推入：overlays().push
 
@@ -107,7 +107,7 @@ Manager 单参与全参（`anchor` 传 `null`）落在同一格：新根、穿�
 
 `push` 的锚点参数决定新浮层挂在浮层树的哪个位置：锚点为 `null` 时新浮层成为新的根（渲染最上层）；锚点非空且与新元素**运行时类不同**时，新浮层挂为锚点的子节点；锚点非空且**运行时类相同**时发生**同类替换**——新浮层继承锚点已有的全部子节点并占据锚点在树中的槽位，于是"在同一种浮层上重新推一块同类型浮层"会就地替换而不是叠罗汉，嵌套子浮层（比如开在菜单上的子菜单、菜单里的 tooltip）得以保留。
 
-这段行为的完整算法（节点字段、替换时的索引维护、重推即移动）见[覆盖层系统](../Contributor/OverlaySystem.md)；本文到此为止——使用侧只需要记住"同类推同类会继承子节点占槽"这一条，需要改树结构时再跳过去。
+这段行为的完整算法（节点字段、替换时的索引维护、重推即移动）见[覆盖层系统](../Contributor/contributor.OverlaySystem.md)；本文到此为止——使用侧只需要记住"同类推同类会继承子节点占槽"这一条，需要改树结构时再跳过去。
 
 ---
 
@@ -137,7 +137,7 @@ public class MyPanel extends OverlayElement<MyPanel> {
 1. **外部关闭只响应明确输入。** 点击、松开、拖拽、滚轮四类输入会触发外部关闭清扫；悬停（移入／移出／移动）永远不触发。改动 `dismissOverlaysOutside` 的调用点或给悬停路径加调用，都直接违反这条不变量。
 2. **块判定与命中判定都要求浮层可见。** 幕布阻断（`isMouseBlocked` 与分发守卫）在判定 `blocksMouse` 前先检查 `element.isVisible()`（分发条件与阻断查询都是 `isVisible()` 与 `blocksMouse` 的与条件）。因此**隐藏的幕布不再挡鼠标**——`close()` 只把 `visible` 置 `false` 的浮层，即使节点还在树里、`blocksMouse=true`，鼠标也会穿透它。验证方式：把一块 `blocksMouse=true` 的浮层 `visible(false)` 后再查 `isMouseBlocked`，应返回 `false`。
 3. **默认组合永远是穿透＋外关。** `overlays().push` 单参与树侧的少参重载都把 `dismissOnOutsideClick` 钉在 `true`；`blocksMouse` 只有显式传入才为 `true`。任何一版源码里出现"默认不外关"的推入入口都是回归。
-4. **浮层树所有权在 Screen。** `OverlayManager` 由 Screen 构造并持有，`InteractionManager` 只借引用做路由（分发／清扫／命中遍历），不管理生命周期——`overlays()` 是借用不是自持，推入与移除都发生在 Manager 上。所有权的完整论证在[根树与层级系统](../Contributor/RootTreeAndLayers.md)。
+4. **浮层树所有权在 Screen。** `OverlayManager` 由 Screen 构造并持有，`InteractionManager` 只借引用做路由（分发／清扫／命中遍历），不管理生命周期——`overlays()` 是借用不是自持，推入与移除都发生在 Manager 上。所有权的完整论证在[根树与层级系统](../Contributor/contributor.RootTreeAndLayers.md)。
 
 ---
 
@@ -146,14 +146,14 @@ public class MyPanel extends OverlayElement<MyPanel> {
 - **改 push 重载的默认值**（任何一个少参重载里写死的 `false`/`true`）：波及全库所有按旧默认推入的弹层——下拉、补全、消息条、右键菜单的行为一起翻转，而且调用方大多感知不到自己依赖了默认值。改之前先把本文四象限表与全部调用点过一遍。
 - **改 `dismissOverlaysOutside` 的调用点**（增删那四行、或把它挪到分发之后）：波及所有可外关浮层——要么全部关不掉，要么在分发过程中新建的浮层会被随后的外部关闭判定立刻关掉；悬停路径若被加进调用点，违反不变量 1。
 - **改 `isVisible` 在块判定中的位置**（把可见性检查从幕布条件里去掉）：波及所有"隐藏但未摘除"的浮层，它们会重新挡住下层输入，`close()` 只隐藏的组件（如依赖 `close()` 语义的 `OverlayElement` 子类）全部变成不可见却仍挡鼠标的幕布。
-- **改同类替换分支**：波及所有依赖"重推同类型即替换"的组件（子菜单、菜单内 tooltip 的挂载点）；架构级的正确性论证在[覆盖层系统](../Contributor/OverlaySystem.md)，改动须同步那一篇。
+- **改同类替换分支**：波及所有依赖"重推同类型即替换"的组件（子菜单、菜单内 tooltip 的挂载点）；架构级的正确性论证在[覆盖层系统](../Contributor/contributor.OverlaySystem.md)，改动须同步那一篇。
 
 ---
 
 ## 相关文档
 
-- [交互与事件](Interaction.md) — 组件侧怎么查询悬停、怎么覆写输入回调
-- [快速开始](QuickStart.md) — Screen 的七个输入转发方法
-- [UI 组件](Components.md) — Tooltip、ContextMenu、MessageFlyout 的具体用法
-- [覆盖层系统](../Contributor/OverlaySystem.md) — 浮层树内部实现（节点、同类替换、渲染遍历）
-- [根树与层级系统](../Contributor/RootTreeAndLayers.md) — 树的所有权归属
+- [交互与事件](developer.Interaction.md) — 组件侧怎么查询悬停、怎么覆写输入回调
+- [快速开始](developer.QuickStart.md) — Screen 的七个输入转发方法
+- [UI 组件](developer.Components.md) — Tooltip、ContextMenu、MessageFlyout 的具体用法
+- [覆盖层系统](../Contributor/contributor.OverlaySystem.md) — 浮层树内部实现（节点、同类替换、渲染遍历）
+- [根树与层级系统](../Contributor/contributor.RootTreeAndLayers.md) — 树的所有权归属

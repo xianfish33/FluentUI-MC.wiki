@@ -1,10 +1,10 @@
 # 动画
 
-> [← 返回索引](index.md)
+> [← 返回索引](developer.index.md)
 >
 > **视角**：本文写给要给自己的组件加过渡、悬停高亮、按压反馈的**使用侧开发者**。本文回答了一个 `Animator` 从起动到停住经历了什么、为什么渲染里不调 `get()` 动画就不动、想换缓动感该从哪八项里挑、悬停／按压动画在真实组件里长什么样。
 
-前置：读过[核心概念](CoreConcepts.md)了解链式 API。
+前置：读过[核心概念](developer.CoreConcepts.md)了解链式 API。
 
 ---
 
@@ -77,7 +77,7 @@ int color = Colors.lerp(normalColor, hoverColor, t);
 
 ## 真实组件里的悬停与按压动画
 
-库内组件把 `Animator` 与 `InteractionManager.hovering`（悬停查询见[交互与事件](Interaction.md)）配对使用，可以直接照抄模式：
+库内组件把 `Animator` 与 `InteractionManager.hovering`（悬停查询见[交互与事件](developer.Interaction.md)）配对使用，可以直接照抄模式：
 
 - **`Button`**：渲染时查 `hovering`，悬停态翻转驱动 `borderAnim`；按下时 `bgAnim.animate(0, 1, 60, Easing.EASE_IN_CUBIC)` 快速压深，松开时 `bgAnim.animate(1, 0, 100, Easing.EASE_OUT_CUBIC)` 弹回——**按下用慢起步的 `EASE_IN_CUBIC`，松开用慢收尾的 `EASE_OUT_CUBIC`**，一按一放的不对称就来自曲线选择。
 - **`ItemView`**：字段 `hoverAnim` 对应悬停透明度（120ms `EASE_OUT_CUBIC`），按压时把值从 1 推到 1.4（60ms `EASE_IN_CUBIC`）做放大反馈，松开再推回（100ms `EASE_OUT_CUBIC`）。
@@ -96,7 +96,7 @@ int color = Colors.lerp(normalColor, hoverColor, t);
 
 ### 连带影响
 
-- **改时间源**（`animate`/`update` 里那两处 `System.currentTimeMillis()`）：波及所有内置动画组件与用户自建动画；与游戏 tick 的解耦关系整篇翻转，[动画系统](../Contributor/Animation.md)的设计论证需要同步修订。
+- **改时间源**（`animate`/`update` 里那两处 `System.currentTimeMillis()`）：波及所有内置动画组件与用户自建动画；与游戏 tick 的解耦关系整篇翻转，[动画系统](../Contributor/contributor.Animation.md)的设计论证需要同步修订。
 - **改懒更新策略**（比如给 `Animator` 加主动 tick 推进）：波及所有把 `get()` 写在渲染里的组件——同一帧可能被推进两次，动画变快一倍；旧代码"渲染里取一次"的假设会静默失效。
 - **改默认缓动**（字段初始化从 `EASE_OUT_CUBIC` 换成别的）：波及所有不显式传曲线的调用点——库里 `to(...)` 与省略曲线的写法观感一起变。
 - **往 `Easing` 增删枚举项**：增删后必须同步改本文缓动表；其他文档只链本文的表，不各自维护取值。文档里若出现表外名字，那是该文档自造的——`Easing` 源码里没有它。
@@ -105,7 +105,7 @@ int color = Colors.lerp(normalColor, hoverColor, t);
 
 ## 相关文档
 
-- [颜色与工具](Utilities.md) — `Colors.lerp` 四通道插值，颜色动画的取色端
-- [交互与事件](Interaction.md) — `InteractionManager.hovering`，悬停翻转动画的触发端
-- [UI 组件](Components.md) — 组件内置动画的实际表现
-- [动画系统](../Contributor/Animation.md) — `Animator` 内部实现与设计取舍
+- [颜色与工具](developer.Utilities.md) — `Colors.lerp` 四通道插值，颜色动画的取色端
+- [交互与事件](developer.Interaction.md) — `InteractionManager.hovering`，悬停翻转动画的触发端
+- [UI 组件](developer.Components.md) — 组件内置动画的实际表现
+- [动画系统](../Contributor/contributor.Animation.md) — `Animator` 内部实现与设计取舍

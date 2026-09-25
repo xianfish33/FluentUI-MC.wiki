@@ -1,10 +1,10 @@
 # 核心概念
 
-> [← 返回索引](index.md)
+> [← 返回索引](developer.index.md)
 >
 > **视角**：本文写给已经把界面跑起来、想弄懂框架怎么组织的开发者——先看清类的层次，再学怎么用链式 API 搭界面，最后拿到静态文本的抄用配方。本文回答了元素与组件的继承层次长什么样、链式 setter 为什么必须用、静态文本该抄哪份实现（框架没有内置文本组件）、一个元素能接哪些输入回调、这些回调由谁调用。
 
-前置：走完 [快速开始](QuickStart.md) 的最小闭环。
+前置：走完 [快速开始](developer.QuickStart.md) 的最小闭环。
 
 ---
 
@@ -96,15 +96,15 @@ public class Text extends Element<Text> {
 
 **用错会怎样**：字段值确实变了，但界面保持不变——直到其他操作恰好把该子树标脏，尺寸才更新为新值。排查"改了宽高没反应"时先检查是不是绕过了 setter。
 
-布局引擎内部如何冒泡、何时重排、坐标怎么换算，机制细节见 [布局系统](../Contributor/LayoutSystem.md)，本文不重复那些实现细节。
+布局引擎内部如何冒泡、何时重排、坐标怎么换算，机制细节见 [布局系统](../Contributor/contributor.LayoutSystem.md)，本文不重复那些实现细节。
 
 ---
 
 ## 字体、可见性与外边距
 
-大多数组件在 `font == null` 时整个 `extractRenderState` 直接返回——连背景带文字一起不画（`Button.extractRenderState` 开头就是这个守卫）。构建时用 `.font(font)` 把 Screen 的字体交给要显示文字的元素；`MessageFlyout`、上一节的 `Text` 这类组件会在内部回退到游戏默认字体。自定义组件照抄 `if (!visible || font == null) return;` 开头。换字体不改几何，所以 `font()` 不触发重排——这与 setter 不变量不冲突（见 [元素系统](../Contributor/ElementSystem.md)）。
+大多数组件在 `font == null` 时整个 `extractRenderState` 直接返回——连背景带文字一起不画（`Button.extractRenderState` 开头就是这个守卫）。构建时用 `.font(font)` 把 Screen 的字体交给要显示文字的元素；`MessageFlyout`、上一节的 `Text` 这类组件会在内部回退到游戏默认字体。自定义组件照抄 `if (!visible || font == null) return;` 开头。换字体不改几何，所以 `font()` 不触发重排——这与 setter 不变量不冲突（见 [元素系统](../Contributor/contributor.ElementSystem.md)）。
 
-可见性与层级各管一件事：`.visible(false)` 隐藏整个子树（不渲染、不参与命中）；`.zIndex(n)` 只在**同一个父元素内**比较——越高画得越晚、显示越靠上、命中越优先，跨父元素想置顶请改用浮层（见 [覆盖层与浮动元素](Overlays.md)）。
+可见性与层级各管一件事：`.visible(false)` 隐藏整个子树（不渲染、不参与命中）；`.zIndex(n)` 只在**同一个父元素内**比较——越高画得越晚、显示越靠上、命中越优先，跨父元素想置顶请改用浮层（见 [覆盖层与浮动元素](developer.Overlays.md)）。
 
 外边距参与父容器的测量与排列（StackPanel 会把子元素的 margin 计入间距）：`Margin.all(8)` 四边 8px，`Margin.symmetric(4, 8)` 上下 4 左右 8，`new Margin(top, right, bottom, left)` 各边独立。
 
@@ -118,7 +118,7 @@ public class Text extends Element<Text> {
 - 悬停进出与移动：`mouseEntered`、`mouseMoved`、`mouseExited`。
 - 浮层外部交互：`onOutsideInteraction`，在元素挂在浮层树上、且一次**明确交互**（按下/抬起/拖拽/滚轮）落在它命中区之外时被调用，"点外面关闭"就靠它；纯悬停不触发。
 
-**谁调用它们（只到这一层）**：`Screen` 子类先把 Minecraft 的输入转发给 `InteractionManager`——7 个转发方法、各自漏转的症状、基类已代办的边界，清单见 [快速开始](QuickStart.md)；`InteractionManager` 再按命中链与焦点把上面这些回调派给树上的元素——分发顺序与命中链见 [交互引擎](../Contributor/InteractionManager.md)。本文不展开分发算法。
+**谁调用它们（只到这一层）**：`Screen` 子类先把 Minecraft 的输入转发给 `InteractionManager`——7 个转发方法、各自漏转的症状、基类已代办的边界，清单见 [快速开始](developer.QuickStart.md)；`InteractionManager` 再按命中链与焦点把上面这些回调派给树上的元素——分发顺序与命中链见 [交互引擎](../Contributor/contributor.InteractionManager.md)。本文不展开分发算法。
 
 ---
 
@@ -132,18 +132,18 @@ public class Text extends Element<Text> {
 
 ### 连带影响
 
-- `Text` 配方是全库静态文本的单一权威：改它的构造签名或绘制方式，会波及所有写 `new Text(...)` 的文档与示例（含 [布局容器](Layout.md) 的 EntryRow 示例）。
-- 继承层次图与源码类声明一一对应；给新组件换基类时，本图与 [UI 组件](Components.md) 的组件表要同步，否则"选父类"的指导会指向错误能力。
-- setter 不变量依赖 [布局系统](../Contributor/LayoutSystem.md) 的 `markDirty` 机制——那边改了标脏时机，本文的使用侧表述要跟着改。
-- `Element` 的回调清单若增删，本文"输入回调"一节与 [快速开始](QuickStart.md) 的转发清单要一起对齐。
+- `Text` 配方是全库静态文本的单一权威：改它的构造签名或绘制方式，会波及所有写 `new Text(...)` 的文档与示例（含 [布局容器](developer.Layout.md) 的 EntryRow 示例）。
+- 继承层次图与源码类声明一一对应；给新组件换基类时，本图与 [UI 组件](developer.Components.md) 的组件表要同步，否则"选父类"的指导会指向错误能力。
+- setter 不变量依赖 [布局系统](../Contributor/contributor.LayoutSystem.md) 的 `markDirty` 机制——那边改了标脏时机，本文的使用侧表述要跟着改。
+- `Element` 的回调清单若增删，本文"输入回调"一节与 [快速开始](developer.QuickStart.md) 的转发清单要一起对齐。
 
 ---
 
 ## 相关文档
 
-- [快速开始](QuickStart.md) — 7 个输入转发方法与最小闭环
-- [布局容器](Layout.md) — 用本文的概念组织界面
-- [UI 组件](Components.md) — 现成组件的构造器与事件
-- [架构: 元素系统](../Contributor/ElementSystem.md) — Element 内部字段与实现细节
-- [架构: 布局系统](../Contributor/LayoutSystem.md) — 惰性布局的冒泡机制与 measure/arrange 公式
-- [架构: 交互引擎](../Contributor/InteractionManager.md) — 输入分发优先级与命中链标签表
+- [快速开始](developer.QuickStart.md) — 7 个输入转发方法与最小闭环
+- [布局容器](developer.Layout.md) — 用本文的概念组织界面
+- [UI 组件](developer.Components.md) — 现成组件的构造器与事件
+- [架构: 元素系统](../Contributor/contributor.ElementSystem.md) — Element 内部字段与实现细节
+- [架构: 布局系统](../Contributor/contributor.LayoutSystem.md) — 惰性布局的冒泡机制与 measure/arrange 公式
+- [架构: 交互引擎](../Contributor/contributor.InteractionManager.md) — 输入分发优先级与命中链标签表

@@ -1,6 +1,6 @@
 # UI 组件
 
-> [← 返回索引](index.md)
+> [← 返回索引](developer.index.md)
 
 > **视角**：本文站在使用者一侧，介绍 15 个现成组件的构造方式、关键 API 与已核实的行为细节（源码基线 26.7.0）。本文回答了某个组件怎么构造、关键 API 有哪些、渲染契约里 visible 与 font 各管什么、共享行为与不变量踩线了会怎样。每节先给一段可照抄的短例，再补细节与特殊情况。快速定位请直接跳到文末的[组件快速参考](#组件快速参考)。
 
@@ -10,9 +10,9 @@
 
 每个组件的绘制都经由 `extractRenderState(GuiGraphicsExtractor, int, int, float)` 这一个入口，随后各自在方法开头做守卫再画出自己。**`visible = false` 的组件既不会进入绘制，也会在命中检查中被跳过**（各组件守卫的可见性分支作用于绘制侧，`InteractionManager.hovering` 的 `isVisible` 检查作用于命中侧）。
 
-**独立问题：未赋 `font` 的文本类组件静默不画。** 绘制文本的组件在守卫里还会检查 `font == null`——`Screen` 从未设置字体时（`init()` 里未链 `.font(font)`），组件直接跳过整个绘制，不崩溃、不抛异常，只是文字连同底色一起消失。症状：标签位置一片空白、`font.width(...)` 量出的文本宽为 0；修复见 [使用指南](UsageGuide.md) 开篇的字体提示（在 `init()` 创建组件时用 `.font(font)` 传入 `Screen` 的字体）。这条**不是**所有组件的统一首行——`ProgressBar`、`Slider`、`Toggle`、`SelectBox` 等只查 `if (!visible) return;`，`Button`、`TextBox` 才是 `if (!visible || font == null) return;`；守卫随组件而异，要核实就打开对应源码的 `extractRenderState` 看首行。
+**独立问题：未赋 `font` 的文本类组件静默不画。** 绘制文本的组件在守卫里还会检查 `font == null`——`Screen` 从未设置字体时（`init()` 里未链 `.font(font)`），组件直接跳过整个绘制，不崩溃、不抛异常，只是文字连同底色一起消失。症状：标签位置一片空白、`font.width(...)` 量出的文本宽为 0；修复见 [使用指南](developer.UsageGuide.md) 开篇的字体提示（在 `init()` 创建组件时用 `.font(font)` 传入 `Screen` 的字体）。这条**不是**所有组件的统一首行——`ProgressBar`、`Slider`、`Toggle`、`SelectBox` 等只查 `if (!visible) return;`，`Button`、`TextBox` 才是 `if (!visible || font == null) return;`；守卫随组件而异，要核实就打开对应源码的 `extractRenderState` 看首行。
 
-事件遵循「命中且消费才排他」：组件只在自己的几何范围内处理 `mouseClicked` 等事件，返回 `true` 表示本事件由它消费，父容器与其他组件不再收到。组件的父类归属（谁继承 `Element`、谁继承 `TooltippingElement`、谁继承 `FocusableElement`、谁继承 `OverlayElement`）见[核心概念](CoreConcepts.md)的「元素与组件层次」一节，与本文文末速查表的「继承自」列一致。
+事件遵循「命中且消费才排他」：组件只在自己的几何范围内处理 `mouseClicked` 等事件，返回 `true` 表示本事件由它消费，父容器与其他组件不再收到。组件的父类归属（谁继承 `Element`、谁继承 `TooltippingElement`、谁继承 `FocusableElement`、谁继承 `OverlayElement`）见[核心概念](developer.CoreConcepts.md)的「元素与组件层次」一节，与本文文末速查表的「继承自」列一致。
 
 **颜色模式**：带配色的组件都通过构造参数注入一个颜色 record（如 `ButtonColors`），并提供 `blue()` 默认值——换肤时替换整个 record 即可。**事件模式**：点击、悬停、拖动都由框架按命中分发，你只需要覆盖自己关心的方法。
 
@@ -76,7 +76,7 @@ Slider slider = new Slider(240)
 
 关键 API：`.value(float)` / `.value()` 读写当前值（写入时自动钳制）；`.steps(int)` 设置离散步数；`.nonlinear(boolean)` 切换非线性映射（适配音量这类感知曲线）；`.onChanged(Consumer<Float>)` 在值变化时回调。构造重载 `Slider(int width[, SliderColors])`，颜色默认 `SliderColors.blue()`。
 
-细节：滑块按下期间会带 `BLOCK_HOVER | BLOCK_RIGHT` 两枚额外 `pressFlags`——拖动时暂停其他元素的悬停、并拦下右键——flag 语义与拦截时机见[元素系统](../Contributor/ElementSystem.md)，本文不复制整表。
+细节：滑块按下期间会带 `BLOCK_HOVER | BLOCK_RIGHT` 两枚额外 `pressFlags`——拖动时暂停其他元素的悬停、并拦下右键——flag 语义与拦截时机见[元素系统](../Contributor/contributor.ElementSystem.md)，本文不复制整表。
 
 ---
 
@@ -235,7 +235,7 @@ if (btn == 1) { menu.show((int) mx, (int) my); return true; }
 
 关键 API：静态 `ContextMenu.builder(Font)` → `.item(String|Component, Runnable[, enabled[, closeOnClick[, bgColor]]])`、`.colors(...)`、`.maxHeight(int)` → `.build()`；实例侧 `.items(List<MenuItem>)`、`.addItem(String|Component, Runnable[, enabled])`、`.maxHeight(int)`、`.font(Font)`、`.show(int, int)`、`.hide()`；`MenuItem` 是 record `(text, action, enabled, closeOnClick, bgColor)`。颜色默认 `ContextMenuColors.blue()`。
 
-细节：菜单展示宽度按最长项计算，高度受 `maxHeight` 钳制；右键点击菜单外部区域会关闭它——这属于 `OverlayElement` 的外部关闭语义，覆盖层类型对照见[覆盖层](Overlays.md)。
+细节：菜单展示宽度按最长项计算，高度受 `maxHeight` 钳制；右键点击菜单外部区域会关闭它——这属于 `OverlayElement` 的外部关闭语义，覆盖层类型对照见[覆盖层](developer.Overlays.md)。
 
 ---
 
@@ -276,11 +276,11 @@ ProgressBar bar = new ProgressBar(200, 16)
 
 ## 特殊行为
 
-几条跨组件的共享行为，各给一段说明与出处；语义见[核心概念](CoreConcepts.md)与[元素系统](../Contributor/ElementSystem.md)，本节只摘使用侧最常撞到的部分。
+几条跨组件的共享行为，各给一段说明与出处；语义见[核心概念](developer.CoreConcepts.md)与[元素系统](../Contributor/contributor.ElementSystem.md)，本节只摘使用侧最常撞到的部分。
 
 ### `visible(false)` 既不绘制，也挡命中
 
-把 `visible` 置 `false` 会同时关掉两条路径：绘制侧，各组件 `extractRenderState` 开头守卫先查可见性（`if (!visible) return;` 或与 `font == null` 的合取，`Button`、`SelectBox`、`Slider`、`Toggle`、`ProgressBar`、`SelectDropdown` 首行都拦 `!visible`），`LayoutElement` 还会按 `isVisible()` 跳过子元素；命中侧，`InteractionManager.hovering` 在 `el == null || !el.isVisible()` 时直接返回 `false`，`HitTest` 遍历同样剔除不可见节点。可见性按子树生效——隐藏父级后子元素不会穿透父级的隐藏，所以整棵子树会一起消失且点不到。要核实某处守卫，打开该组件的 `extractRenderState` 看首行即可；语义概述见[核心概念](CoreConcepts.md)的「字体、可见性与外边距」。
+把 `visible` 置 `false` 会同时关掉两条路径：绘制侧，各组件 `extractRenderState` 开头守卫先查可见性（`if (!visible) return;` 或与 `font == null` 的合取，`Button`、`SelectBox`、`Slider`、`Toggle`、`ProgressBar`、`SelectDropdown` 首行都拦 `!visible`），`LayoutElement` 还会按 `isVisible()` 跳过子元素；命中侧，`InteractionManager.hovering` 在 `el == null || !el.isVisible()` 时直接返回 `false`，`HitTest` 遍历同样剔除不可见节点。可见性按子树生效——隐藏父级后子元素不会穿透父级的隐藏，所以整棵子树会一起消失且点不到。要核实某处守卫，打开该组件的 `extractRenderState` 看首行即可；语义概述见[核心概念](developer.CoreConcepts.md)的「字体、可见性与外边距」。
 
 ### AutoCompleteBox 的下拉只在有匹配时打开
 
@@ -292,7 +292,7 @@ ProgressBar bar = new ProgressBar(200, 16)
 
 ### Slider 拖动期间接管悬停与右键
 
-`Slider.pressFlags()` 返回 `CAPTURE_DRAG | CAPTURE_RELEASE | BLOCK_HOVER | BLOCK_RIGHT`：按下期间 InteractionManager 按这四位拦截，拖动时指针扫过的按钮不再闪悬停，右键也不会被下游当成普通点击。其他组件默认 `pressFlags` 只含捕获按下/抬起两枚（`CAPTURE_DRAG | CAPTURE_RELEASE`），各自按需追加。flag 的完整语义、叠加与清除时机见[元素系统](../Contributor/ElementSystem.md)，需要整表时读那一页。
+`Slider.pressFlags()` 返回 `CAPTURE_DRAG | CAPTURE_RELEASE | BLOCK_HOVER | BLOCK_RIGHT`：按下期间 InteractionManager 按这四位拦截，拖动时指针扫过的按钮不再闪悬停，右键也不会被下游当成普通点击。其他组件默认 `pressFlags` 只含捕获按下/抬起两枚（`CAPTURE_DRAG | CAPTURE_RELEASE`），各自按需追加。flag 的完整语义、叠加与清除时机见[元素系统](../Contributor/contributor.ElementSystem.md)，需要整表时读那一页。
 
 ---
 
@@ -300,8 +300,8 @@ ProgressBar bar = new ProgressBar(200, 16)
 
 写自定义组件或改布局时，两条不变量及其违反后果如下：
 
-1. **组件不得绕过 `markDirty` 直接改字段。** 所有链式 setter 在改完状态后调用 `markDirty()`；你若把 `width = 100` 这类裸赋值写进组件，dirty 标志不会置位，惰性布局就不会重跑——自身与整条父链的测量/排列全部失效，界面停留在旧几何。需要裸赋值时手动补 `markDirty()`；传播规则的权威在[布局系统](../Contributor/LayoutSystem.md)。
-2. **自定义命中只覆写 `shapeHit`，不覆写 `isHit`。** `Element.isHit` 把形状命中与祖先裁剪边界组合成统一谓词，是分发、外部关闭、块查询共用的门；你覆写它就丢掉裁剪语义——滚动区外误命中、覆盖层外部关闭判错。组件只需判定该点是否落在自身形状内，树搜索与分层由框架完成；H0/H1/L1/H3/L3/H5 分层的权威在[交互引擎](../Contributor/InteractionManager.md)与[元素系统](../Contributor/ElementSystem.md)。
+1. **组件不得绕过 `markDirty` 直接改字段。** 所有链式 setter 在改完状态后调用 `markDirty()`；你若把 `width = 100` 这类裸赋值写进组件，dirty 标志不会置位，惰性布局就不会重跑——自身与整条父链的测量/排列全部失效，界面停留在旧几何。需要裸赋值时手动补 `markDirty()`；传播规则的权威在[布局系统](../Contributor/contributor.LayoutSystem.md)。
+2. **自定义命中只覆写 `shapeHit`，不覆写 `isHit`。** `Element.isHit` 把形状命中与祖先裁剪边界组合成统一谓词，是分发、外部关闭、块查询共用的门；你覆写它就丢掉裁剪语义——滚动区外误命中、覆盖层外部关闭判错。组件只需判定该点是否落在自身形状内，树搜索与分层由框架完成；H0/H1/L1/H3/L3/H5 分层的权威在[交互引擎](../Contributor/contributor.InteractionManager.md)与[元素系统](../Contributor/contributor.ElementSystem.md)。
 
 ---
 
@@ -331,9 +331,9 @@ ProgressBar bar = new ProgressBar(200, 16)
 
 ## 相关文档
 
-- [核心概念](CoreConcepts.md) — 链式 API、元素层次结构、纯文本 `Text`、字体与可见性
-- [布局容器](Layout.md) — StackPanel / Canvas / EntryRow 排列子组件
-- [交互与事件](Interaction.md) — 输入转发、悬停检测、焦点与键盘
-- [常见使用模式](QuickStart.md#常见使用模式) — 组合这些组件的完整示例
-- [覆盖层](Overlays.md) — ContextMenu、MessageFlyout、下拉面板背后的推送规则
-- [架构: 元素系统](../Contributor/ElementSystem.md) — pressFlags、markDirty 的内部实现
+- [核心概念](developer.CoreConcepts.md) — 链式 API、元素层次结构、纯文本 `Text`、字体与可见性
+- [布局容器](developer.Layout.md) — StackPanel / Canvas / EntryRow 排列子组件
+- [交互与事件](developer.Interaction.md) — 输入转发、悬停检测、焦点与键盘
+- [常见使用模式](developer.QuickStart.md#常见使用模式) — 组合这些组件的完整示例
+- [覆盖层](developer.Overlays.md) — ContextMenu、MessageFlyout、下拉面板背后的推送规则
+- [架构: 元素系统](../Contributor/contributor.ElementSystem.md) — pressFlags、markDirty 的内部实现

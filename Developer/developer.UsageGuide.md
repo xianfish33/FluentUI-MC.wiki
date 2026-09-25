@@ -1,10 +1,10 @@
 # 使用指南
 
-> [← 返回索引](index.md)
+> [← 返回索引](developer.index.md)
 
 > **视角**：本文写给用 FluentUI 构建界面的开发者——你要把框架接进自己的模组，从零搭出第一个可用的 Screen，并逐步加上组件、布局、事件和覆盖层。本文回答了工程怎么接依赖、第一个 Screen 怎么搭、常用组件和容器怎么选怎么排、回调怎么接、覆盖层和模态怎么开。
 
-前置：动手前先过一遍 [快速开始](QuickStart.md)（依赖坐标与最小可运行 Screen 全码都在那边）。本文偏「完整功能路径」。
+前置：动手前先过一遍 [快速开始](developer.QuickStart.md)（依赖坐标与最小可运行 Screen 全码都在那边）。本文偏「完整功能路径」。
 
 ---
 
@@ -92,7 +92,7 @@ public class MyScreen extends FluentScreen {
 
 还有样板代码你照抄即可：
 
-1. **7 个输入转发方法**（`mouseClicked`/`mouseReleased`/`mouseDragged`/`mouseScrolled`/`keyPressed`/`charTyped`/`preeditUpdated`）——没有它们元素收不到任何输入，完整代码在 [快速开始](QuickStart.md)，原样抄进你的 Screen。
+1. **7 个输入转发方法**（`mouseClicked`/`mouseReleased`/`mouseDragged`/`mouseScrolled`/`keyPressed`/`charTyped`/`preeditUpdated`）——没有它们元素收不到任何输入，完整代码在 [快速开始](developer.QuickStart.md)，原样抄进你的 Screen。
 2. **`extractRenderState` 里被鼠标阻挡时把坐标打到 `-999` 的守卫**（上面骨架已包含）——覆盖层阻挡鼠标时，根树元素按 `-999` 哨兵坐标参与命中判定，视为光标不在界面上，防止点击穿透对话框、命中后层按钮。
 
 打开屏幕：
@@ -101,13 +101,13 @@ public class MyScreen extends FluentScreen {
 Minecraft.getInstance().setScreen(new MyScreen());
 ```
 
-**组件怎么写是链式的**：`new Button("Save", 120, 24).action(...).setEnabled(isValid).margin(...)` 一路点下去，每个 setter 返回组件本身。两条铁律——始终调 setter（`.width(100)`），永远不要直接写 protected 字段（`width = 100`）；直写会跳过 dirty 标记、破坏惰性布局。链式 API 与元素层次的完整规则见 [核心概念](CoreConcepts.md)。
+**组件怎么写是链式的**：`new Button("Save", 120, 24).action(...).setEnabled(isValid).margin(...)` 一路点下去，每个 setter 返回组件本身。两条铁律——始终调 setter（`.width(100)`），永远不要直接写 protected 字段（`width = 100`）；直写会跳过 dirty 标记、破坏惰性布局。链式 API 与元素层次的完整规则见 [核心概念](developer.CoreConcepts.md)。
 
 ---
 
 ## 3. 常用组件速览
 
-这一节只列最常打交道的组件；每个组件的全部构造重载与方法以 [UI 组件](Components.md) 为准，那里列全。
+这一节只列最常打交道的组件；每个组件的全部构造重载与方法以 [UI 组件](developer.Components.md) 为准，那里列全。
 
 **按钮**——`action` 接点击回调，`setEnabled(false)` 禁用（变灰且不响应点击）：
 
@@ -158,7 +158,7 @@ new SelectBox()
 
 ## 4. 用容器排布局
 
-组件不会自行排列——你需要一个容器把它们组织起来。三个内置容器覆盖绝大多数界面形状，选型细节与全部容器 API 见 [布局容器](Layout.md)；容器内部的测量与排列公式归 [布局系统](../Contributor/LayoutSystem.md)。
+组件不会自行排列——你需要一个容器把它们组织起来。三个内置容器覆盖绝大多数界面形状，选型细节与全部容器 API 见 [布局容器](developer.Layout.md)；容器内部的测量与排列公式归 [布局系统](../Contributor/contributor.LayoutSystem.md)。
 
 **StackPanel**——把子元素排成一行或一列，`spacing` 控间距，`OverflowMode.SCROLL` 开滚动（超出部分滚轮可滚）：
 
@@ -195,7 +195,7 @@ canvas.add(child, Anchor.BOTTOM_RIGHT, -8, -8); // 锚点 + 偏移
 
 ```java
 new EntryRow(380, 120)
-    .left(new Text("Volume", 120).font(font))   // Text 实现见 CoreConcepts.md
+    .left(new Text("Volume", 120).font(font))   // Text 实现见 developer.CoreConcepts.md
     .right(new Slider(240).value(0.8f).onChanged(v -> saveVolume(v)));
 ```
 
@@ -233,13 +233,13 @@ TextBox input = new TextBox(200, 20)
     .onEnter(() -> submit());   // 按 Enter 时执行
 ```
 
-点击事件的路由优先级（先分发给谁、由谁消费）属于交互引擎内部，见 [交互引擎](../Contributor/InteractionManager.md)；调试点击失灵时按那篇的顺序查。
+点击事件的路由优先级（先分发给谁、由谁消费）属于交互引擎内部，见 [交互引擎](../Contributor/contributor.InteractionManager.md)；调试点击失灵时按那篇的顺序查。
 
 ---
 
 ## 6. 工具提示与覆盖层
 
-覆盖层是盖在根界面之上的浮层：tooltip、下拉、对话框都走同一套系统。**四象限模型与遮罩/关闭语义的权威讲解在 [覆盖层](Overlays.md)**，本节只给最常见的用法。
+覆盖层是盖在根界面之上的浮层：tooltip、下拉、对话框都走同一套系统。**四象限模型与遮罩/关闭语义的权威讲解在 [覆盖层](developer.Overlays.md)**，本节只给最常见的用法。
 
 **静态工具提示**——`tooltip(String)` 属于 `TooltippingElement` 一族，`TextBox`、`Slider`、`Toggle`、`SelectBox` 等都有（`Button` 是轻量叶子组件，没有该方法）：
 
@@ -261,7 +261,7 @@ StackPanel dialog = new StackPanel(Orientation.VERTICAL)
     .size(300, 150)
     .bgColor(0xFF1E1E1E);
 
-dialog.add(new Text("Delete this item?", 280).font(font));   // Text 实现见 CoreConcepts.md
+dialog.add(new Text("Delete this item?", 280).font(font));   // Text 实现见 developer.CoreConcepts.md
 dialog.add(new StackPanel(Orientation.HORIZONTAL)
     .spacing(8)
     .add(new Button("Yes", 100, 24).action(() -> { deleteItem(); closeDialog(dialog); }))
@@ -273,29 +273,29 @@ InteractionManager.active.overlays().push(dialog, null, true, false);   // 挡�
 // InteractionManager.active.overlays().remove(dialog);
 ```
 
-单参 `overlays().push(el)` 的默认是「不挡鼠标、点外部自动关闭」，适合 tooltip 式轻浮层；要哪种组合、以及「点击落点如何在覆盖层间分配」的完整语义，见 [覆盖层](Overlays.md)。
+单参 `overlays().push(el)` 的默认是「不挡鼠标、点外部自动关闭」，适合 tooltip 式轻浮层；要哪种组合、以及「点击落点如何在覆盖层间分配」的完整语义，见 [覆盖层](developer.Overlays.md)。
 
 ---
 
 ## 7. 不变量 / 别碰
 
-- **只调 setter，永远别直写字段**：`width = 100` 这类直写会跳过 `markDirty()`，界面停在旧布局上——链式 API 的完整规则以 [核心概念](CoreConcepts.md) 为准。
-- **7 个输入转发方法一个都不能缺**：缺任何一个，对应输入就进不了元素树（「点了没反应」多半出在这里）；清单与写法以 [快速开始](QuickStart.md) 为准，本文不复制。
-- **`init()` 必须把三件套接齐**：`root`、`overlays`、`interactionManager` 都要在 `init()` 里创建，并把前两者交给 `InteractionManager`——漏建 `overlays` 则 tooltip/对话框无处可推，漏建 `interactionManager` 则全界面无交互。谁拥有这三件套的完整解释见 [根树与层级系统](../Contributor/RootTreeAndLayers.md)。
-- **`.tooltip(...)` 只挂在 `TooltippingElement` 一族**：`Button` 是轻量叶子组件，没有该方法——挂不上的时候先到 [UI 组件](Components.md) 查这个组件的继承关系，别硬编。
+- **只调 setter，永远别直写字段**：`width = 100` 这类直写会跳过 `markDirty()`，界面停在旧布局上——链式 API 的完整规则以 [核心概念](developer.CoreConcepts.md) 为准。
+- **7 个输入转发方法一个都不能缺**：缺任何一个，对应输入就进不了元素树（「点了没反应」多半出在这里）；清单与写法以 [快速开始](developer.QuickStart.md) 为准，本文不复制。
+- **`init()` 必须把三件套接齐**：`root`、`overlays`、`interactionManager` 都要在 `init()` 里创建，并把前两者交给 `InteractionManager`——漏建 `overlays` 则 tooltip/对话框无处可推，漏建 `interactionManager` 则全界面无交互。谁拥有这三件套的完整解释见 [根树与层级系统](../Contributor/contributor.RootTreeAndLayers.md)。
+- **`.tooltip(...)` 只挂在 `TooltippingElement` 一族**：`Button` 是轻量叶子组件，没有该方法——挂不上的时候先到 [UI 组件](developer.Components.md) 查这个组件的继承关系，别硬编。
 
 ### 连带影响
 
-- 框架升级时，**输入转发方法签名、`overlays().push` 入口、容器 API** 任何一处变更都会直接编译报在你的 Screen 子类里——对应说明分别见 [快速开始](QuickStart.md)、[覆盖层](Overlays.md)、[布局容器](Layout.md)，按报错定位到那一篇核对。
-- 本文示例引用的组件行为（`onChanged` 单参签名、`EntryRow` 左右列规则、tooltip 归属等）以 [UI 组件](Components.md) 与 [布局容器](Layout.md) 为准；这两页更新时以它们为准，本文只保留「从零到完整功能」的用法主线。
+- 框架升级时，**输入转发方法签名、`overlays().push` 入口、容器 API** 任何一处变更都会直接编译报在你的 Screen 子类里——对应说明分别见 [快速开始](developer.QuickStart.md)、[覆盖层](developer.Overlays.md)、[布局容器](developer.Layout.md)，按报错定位到那一篇核对。
+- 本文示例引用的组件行为（`onChanged` 单参签名、`EntryRow` 左右列规则、tooltip 归属等）以 [UI 组件](developer.Components.md) 与 [布局容器](developer.Layout.md) 为准；这两页更新时以它们为准，本文只保留「从零到完整功能」的用法主线。
 
 ---
 
 ## 8. 相关文档
 
-- [核心概念](CoreConcepts.md) — 链式 API、元素层次、字体与脏标记
-- [快速开始](QuickStart.md) — 最小 Screen 全码与 7 个输入转发方法
-- [布局容器](Layout.md) — 全部容器的选型与 API
-- [UI 组件](Components.md) — 每个组件的构造重载与方法一览
-- [覆盖层](Overlays.md) — 四象限、overlays().push 入口与关闭语义
-- [布局系统](../Contributor/LayoutSystem.md) — 测量/排列公式与惰性布局机制（贡献者视角）
+- [核心概念](developer.CoreConcepts.md) — 链式 API、元素层次、字体与脏标记
+- [快速开始](developer.QuickStart.md) — 最小 Screen 全码与 7 个输入转发方法
+- [布局容器](developer.Layout.md) — 全部容器的选型与 API
+- [UI 组件](developer.Components.md) — 每个组件的构造重载与方法一览
+- [覆盖层](developer.Overlays.md) — 四象限、overlays().push 入口与关闭语义
+- [布局系统](../Contributor/contributor.LayoutSystem.md) — 测量/排列公式与惰性布局机制（贡献者视角）

@@ -1,6 +1,6 @@
 # 快速开始
 
-> [← 返回索引](index.md)
+> [← 返回索引](developer.index.md)
 >
 > **视角**：本文写给第一次把 FluentUI 接进自己模组的开发者——你要的是"从零到屏幕亮起来"的最短闭环，跑通之后把常见界面拼出来，不是 API 全览。本文回答了依赖怎么加、一个最小 `FluentScreen` 由哪几块拼起来、Screen 子类必须自己转发哪 7 个输入方法、哪些事基类已经替你做完，以及设置页、表单、模态对话框、动态列表这类常见界面各怎么拼。
 
@@ -108,7 +108,7 @@ public class MyScreen extends FluentScreen {
 
 `root`、`overlays`、`interactionManager` 三个字段由**你的子类**持有，`FluentScreen` 基类并不持有它们。装配顺序有讲究：先有元素树 `root` 和浮层表 `overlays`，才能 `new InteractionManager(root, overlays)`（它会把自己登记为全局 `InteractionManager.active`，组件靠这个单例查悬停与焦点）。渲染里 `Tooltip.cursor` 负责喂 tooltip 定位，`isMouseBlocked` 命中模态幕布时把根树坐标挪出屏外，浮层则始终用真实坐标绘制。
 
-需要一行静态文字时写 `new Text("...", 120)`——`Text` 不是框架内置类，其实现配方见 [核心概念](CoreConcepts.md) 的 Text 一节，把那个类抄进你的工程即可。
+需要一行静态文字时写 `new Text("...", 120)`——`Text` 不是框架内置类，其实现配方见 [核心概念](developer.CoreConcepts.md) 的 Text 一节，把那个类抄进你的工程即可。
 
 ### 第三步：打开屏幕
 
@@ -134,7 +134,7 @@ Minecraft.getInstance().setScreen(new MyScreen());
 
 ## 七个输入转发方法（全库清单）
 
-Minecraft 把输入回调打到你的 `Screen` 子类上，而框架真正的事件入口是 `InteractionManager`——命中链、焦点转移、浮层分发都发生在它内部（分发算法见 [交互引擎](../Contributor/InteractionManager.md)，本文只说明 Screen 应转发给谁、不转发的后果）。你的子类必须覆写并转发下面 7 个方法；每条都给出签名、转发目标与漏转症状，症状都可以按描述亲手复现。
+Minecraft 把输入回调打到你的 `Screen` 子类上，而框架真正的事件入口是 `InteractionManager`——命中链、焦点转移、浮层分发都发生在它内部（分发算法见 [交互引擎](../Contributor/contributor.InteractionManager.md)，本文只说明 Screen 应转发给谁、不转发的后果）。你的子类必须覆写并转发下面 7 个方法；每条都给出签名、转发目标与漏转症状，症状都可以按描述亲手复现。
 
 ### 1. mouseClicked：鼠标按下
 
@@ -182,13 +182,13 @@ Minecraft 把输入回调打到你的 `Screen` 子类上，而框架真正的事
 - 7 个转发都要判 `interactionManager != null`：`init()` 跑完之前事件就可能到达，裸调 `interactionManager.xxx` 会直接空指针崩溃。
 - 不要自己转发 `mouseMoved`（基类已接 `updateHover`）；覆写又不调 `super` 的结果是悬停体系整条断掉。
 - `root`、`overlays`、`interactionManager` 三个字段是子类的责任：少建一个，或先建 `interactionManager` 后建 `root`，交互从第一帧起就是死的。
-- 示例里的 `new Text(...)` 不是框架内置组件——实现配方见 [核心概念](CoreConcepts.md)，其他文档出现的 `Text` 都指那一份。
+- 示例里的 `new Text(...)` 不是框架内置组件——实现配方见 [核心概念](developer.CoreConcepts.md)，其他文档出现的 `Text` 都指那一份。
 
 ## 改动波及
 
 - `InteractionManager` 的入口方法增删或改签名（例如 Minecraft 升级调整了 Screen 回调），本文的 7 方法清单与骨架代码要同步修改。
 - `FluentScreen` 若再预置新的输入处理，上面"不必自己转发"的清单要更新，避免子类重复接线造成双分发。
-- 悬停仲裁、四象限（模态幕布）、命中链的行为变化不影响"转发给谁"，但会改变你观察到的漏转症状落在哪一层——那些机制见 [交互引擎](../Contributor/InteractionManager.md) 与 [覆盖层与浮动元素](Overlays.md)，本文不复制它们的表述。
+- 悬停仲裁、四象限（模态幕布）、命中链的行为变化不影响"转发给谁"，但会改变你观察到的漏转症状落在哪一层——那些机制见 [交互引擎](../Contributor/contributor.InteractionManager.md) 与 [覆盖层与浮动元素](developer.Overlays.md)，本文不复制它们的表述。
 
 ---
 
@@ -247,9 +247,9 @@ public class SettingsScreen extends FluentScreen {
 
 **细节与特殊情况**：
 
-- `root`、`overlays`、`interactionManager` 三个字段要写在你自己的屏幕里。`FluentScreen` 本身不持有这三个字段，它只提供默认背景（全景 + 模糊）和 `mouseMoved` 悬停驱动，字段由谁创建、谁销毁属于所有权模型；若在 `FluentScreen` 里找不到现成的 `root` 字段，打开它的源文件看暴露的成员即可。所有权的完整说明见[根树与层级系统](../Contributor/RootTreeAndLayers.md)。
-- `EntryRow` 把标签放左、控件放右时，按 `left(...)`、`right(...)` 的添加顺序归入左右两侧；尺寸规则见[布局容器](Layout.md)的 EntryRow 一节。
-- 改了滑块值、切了开关，布局却没更新：链式 setter（`.value(...)`、`.on(...)`）已经替你调用 `markDirty()`，只有绕过 setter 直接给字段赋值才会漏标——裸赋值必须手动补 `markDirty()`，规则见[布局系统](../Contributor/LayoutSystem.md)。
+- `root`、`overlays`、`interactionManager` 三个字段要写在你自己的屏幕里。`FluentScreen` 本身不持有这三个字段，它只提供默认背景（全景 + 模糊）和 `mouseMoved` 悬停驱动，字段由谁创建、谁销毁属于所有权模型；若在 `FluentScreen` 里找不到现成的 `root` 字段，打开它的源文件看暴露的成员即可。所有权的完整说明见[根树与层级系统](../Contributor/contributor.RootTreeAndLayers.md)。
+- `EntryRow` 把标签放左、控件放右时，按 `left(...)`、`right(...)` 的添加顺序归入左右两侧；尺寸规则见[布局容器](developer.Layout.md)的 EntryRow 一节。
+- 改了滑块值、切了开关，布局却没更新：链式 setter（`.value(...)`、`.on(...)`）已经替你调用 `markDirty()`，只有绕过 setter 直接给字段赋值才会漏标——裸赋值必须手动补 `markDirty()`，规则见[布局系统](../Contributor/contributor.LayoutSystem.md)。
 
 ---
 
@@ -287,7 +287,7 @@ private void validateForm() {
 **细节与特殊情况**：
 
 - 校验失败时希望提交按钮变灰：`setEnabled(false)` 让按钮忽略点击并渲染禁用态，你只需在每次 `onChanged` 里重算 `valid`；按钮还能点，就确认你调用的是 `setEnabled` 而不是只改了颜色字段。
-- 在 `onChanged` 回调里改其它元素的尺寸时，改尺寸的链式 setter 自动 `markDirty()`，但回调里直接赋值给字段不会重算布局；表单高度卡住，就对可疑赋值点检查它是否走了 setter（见[布局系统](../Contributor/LayoutSystem.md)）。
+- 在 `onChanged` 回调里改其它元素的尺寸时，改尺寸的链式 setter 自动 `markDirty()`，但回调里直接赋值给字段不会重算布局；表单高度卡住，就对可疑赋值点检查它是否走了 setter（见[布局系统](../Contributor/contributor.LayoutSystem.md)）。
 
 ---
 
@@ -310,9 +310,9 @@ dialog.add(new StackPanel(Orientation.HORIZONTAL)
 InteractionManager.active.overlays().push(dialog, null, true, false);
 ```
 
-确认框这样推是为了挡住底下输入、只随自己的按钮关闭；两个开关的取值与全参语义见[覆盖层](Overlays.md)。
+确认框这样推是为了挡住底下输入、只随自己的按钮关闭；两个开关的取值与全参语义见[覆盖层](developer.Overlays.md)。
 
-提示类浮层则相反：单参 `overlays().push(el)` 推入即带 `dismissOnOutsideClick=true`，外部的明确输入会路由到浮层的 `onOutsideInteraction()` 钩子让它收起自己，`OverlayElement` 的该标志默认也为 `true`；外部关闭跑在点击分发之前（分发中诞生的浮层免疫本次关闭），顺序细节见[交互引擎](../Contributor/InteractionManager.md)。
+提示类浮层则相反：单参 `overlays().push(el)` 推入即带 `dismissOnOutsideClick=true`，外部的明确输入会路由到浮层的 `onOutsideInteraction()` 钩子让它收起自己，`OverlayElement` 的该标志默认也为 `true`；外部关闭跑在点击分发之前（分发中诞生的浮层免疫本次关闭），顺序细节见[交互引擎](../Contributor/contributor.InteractionManager.md)。
 
 ---
 
@@ -345,8 +345,8 @@ void removeItem(int index) {
 
 **细节与特殊情况**：
 
-- 增删的是 `children()` 列表本身而不是某个元素的属性时：`add(...)` 与链式属性 setter 都会自动标脏，直接操作 `children()` 集合不会，所以示例在删除后手动调用 `list.markDirty()`；列表多一行空白或少一行，打印 `list.isDirty()`，若改动后仍为 `false` 说明绕过了标脏路径，标脏如何沿父链传播见[布局系统](../Contributor/LayoutSystem.md)。
-- 条目很多需要滚动：`overflow(OverflowMode.SCROLL)` 配合 `scrollbar(true)` 让容器自己管理滚动偏移，你不需要手动裁剪；滚动条不出现，就确认两个开关都已设置，语义详见[布局容器](Layout.md)。
+- 增删的是 `children()` 列表本身而不是某个元素的属性时：`add(...)` 与链式属性 setter 都会自动标脏，直接操作 `children()` 集合不会，所以示例在删除后手动调用 `list.markDirty()`；列表多一行空白或少一行，打印 `list.isDirty()`，若改动后仍为 `false` 说明绕过了标脏路径，标脏如何沿父链传播见[布局系统](../Contributor/contributor.LayoutSystem.md)。
+- 条目很多需要滚动：`overflow(OverflowMode.SCROLL)` 配合 `scrollbar(true)` 让容器自己管理滚动偏移，你不需要手动裁剪；滚动条不出现，就确认两个开关都已设置，语义详见[布局容器](developer.Layout.md)。
 
 ---
 
@@ -397,7 +397,7 @@ public class DraggablePanel extends StackPanel {
 
 **细节与特殊情况**：
 
-- 光标拖出面板边界还要继续拖时，`requestMouseCapture(this)` 把后续拖动/抬起事件定向给你，不再走常规命中分发；拖到一半松手但面板还在跟，检查 `mouseReleased` 里是否清掉了 `dragging`——捕获何时被内部释放（例如属主不可见时自动清除）的规则在[交互引擎](../Contributor/InteractionManager.md)。
+- 光标拖出面板边界还要继续拖时，`requestMouseCapture(this)` 把后续拖动/抬起事件定向给你，不再走常规命中分发；拖到一半松手但面板还在跟，检查 `mouseReleased` 里是否清掉了 `dragging`——捕获何时被内部释放（例如属主不可见时自动清除）的规则在[交互引擎](../Contributor/contributor.InteractionManager.md)。
 - 标题栏区域要随内容变化时，把 `inTitleBar` 换成你自己的几何判断即可，命中形状的职责边界见下一节「碰撞检测覆盖」；改了判断却点不中，临时打印 `getAbsoluteX/Y` 与宽高，核对坐标系。
 
 ---
@@ -451,8 +451,8 @@ public class ColorSwatch extends Element<ColorSwatch> {
 
 **细节与特殊情况**：
 
-- 组件尺寸固定、不参与父级重算时，`measure()` 留空即可，父容器按构造时给的宽高排列它；父级重排后色块位置不对，确认尺寸变更走的是 `size(...)` 等链式 setter（会标脏），而不是裸字段赋值——裸赋值跳过标脏的后果与排查方式见[布局系统](../Contributor/LayoutSystem.md)。
-- 悬停/点击需要动画与回调时，`mouseEntered`/`mouseExited` 驱动 `Animator`，`mouseClicked` 用 `Element.isHit` 复核形状后消费事件并返回 `true`；没点中却触发了回调，`isHit` 内部先做形状命中再做裁剪边界检查，组成细节见[交互引擎](../Contributor/InteractionManager.md)。
+- 组件尺寸固定、不参与父级重算时，`measure()` 留空即可，父容器按构造时给的宽高排列它；父级重排后色块位置不对，确认尺寸变更走的是 `size(...)` 等链式 setter（会标脏），而不是裸字段赋值——裸赋值跳过标脏的后果与排查方式见[布局系统](../Contributor/contributor.LayoutSystem.md)。
+- 悬停/点击需要动画与回调时，`mouseEntered`/`mouseExited` 驱动 `Animator`，`mouseClicked` 用 `Element.isHit` 复核形状后消费事件并返回 `true`；没点中却触发了回调，`isHit` 内部先做形状命中再做裁剪边界检查，组成细节见[交互引擎](../Contributor/contributor.InteractionManager.md)。
 
 ---
 
@@ -494,7 +494,7 @@ public class MyLayout extends LayoutElement<MyLayout> {
 **细节与特殊情况**：
 
 - 需要实现 StackPanel 未提供的排列算法时，惰性布局把工作分成两步——`measure()` 计算元素自身所需尺寸，`arrange()` 确定每个子元素的摆放位置，两者都由 `layout()` 在标脏后调用；两个阶段都要跳过 `!child.isVisible()` 的子元素，否则隐藏的子元素仍占了空间，检查你的 `measure()`/`arrange()` 是否都有可见性跳过，照示例即可。
-- 子元素增删后容器尺寸没变时，容器的 `dirty` 沿父链传播后才会重跑测量与排列，裸改 `children` 不标脏；调用了 `child.layout()` 仍不对，打印容器 `isDirty()`，标脏传播见[布局系统](../Contributor/LayoutSystem.md)。
+- 子元素增删后容器尺寸没变时，容器的 `dirty` 沿父链传播后才会重跑测量与排列，裸改 `children` 不标脏；调用了 `child.layout()` 仍不对，打印容器 `isDirty()`，标脏传播见[布局系统](../Contributor/contributor.LayoutSystem.md)。
 
 ---
 
@@ -513,17 +513,17 @@ public class MyLayout extends LayoutElement<MyLayout> {
 **细节与特殊情况**：
 
 - **不变量**：只覆盖 `shapeHit`（H1 层），**绝不覆盖 `isHit`（L1 层）**。`isHit` 把「形状命中」与「祖先裁剪边界检查」组合成统一谓词；你一旦覆写它，裁剪语义就丢了。
-- 你的组件是圆形、圆角或带缺口的形状时，分发、悬停、外部关闭都经由 `isHit` → `shapeHit` 这条链，自定义形状只需判定该点是否落在组件自身形状内，裁剪与树搜索由框架补上；滚动区域外仍算命中，确认你没有覆写 `isHit`——打开 `Element.isHit` 的实现即可看到它在形状命中之后还做裁剪边界检查。各层（H0/H1/L1/H3/L3/H5）的完整定义在[交互引擎](../Contributor/InteractionManager.md)。
+- 你的组件是圆形、圆角或带缺口的形状时，分发、悬停、外部关闭都经由 `isHit` → `shapeHit` 这条链，自定义形状只需判定该点是否落在组件自身形状内，裁剪与树搜索由框架补上；滚动区域外仍算命中，确认你没有覆写 `isHit`——打开 `Element.isHit` 的实现即可看到它在形状命中之后还做裁剪边界检查。各层（H0/H1/L1/H3/L3/H5）的完整定义在[交互引擎](../Contributor/contributor.InteractionManager.md)。
 - 改了 `shapeHit` 却没效果时，命中查询每次实时调用 `shapeHit`、不缓存，也不需要标脏；先核对坐标（`getAbsoluteX/Y`）再核对几何公式。
 
 ---
 
 ## 相关文档
 
-- [核心概念](CoreConcepts.md) — 元素层次、链式 API 规则、静态文本 `Text` 的实现配方
-- [布局容器](Layout.md) — StackPanel / Canvas / EntryRow 的排列与尺寸规则
-- [UI 组件](Components.md) — 15 个现成组件的构造与关键 API
-- [交互与事件](Interaction.md) — 输入转发、悬停与焦点的使用者口径
-- [覆盖层与浮动元素](Overlays.md) — 推送覆盖层与模态开关对照
-- [常见实现模式（Contributor）](../Contributor/CommonPatterns.md) — 内部实现视角的同名模式集
-- [交互引擎](../Contributor/InteractionManager.md) — 命中分层与分发优先级（H0/H1/L1/H3/L3/H5）
+- [核心概念](developer.CoreConcepts.md) — 元素层次、链式 API 规则、静态文本 `Text` 的实现配方
+- [布局容器](developer.Layout.md) — StackPanel / Canvas / EntryRow 的排列与尺寸规则
+- [UI 组件](developer.Components.md) — 15 个现成组件的构造与关键 API
+- [交互与事件](developer.Interaction.md) — 输入转发、悬停与焦点的使用者口径
+- [覆盖层与浮动元素](developer.Overlays.md) — 推送覆盖层与模态开关对照
+- [常见实现模式（Contributor）](../Contributor/contributor.CommonPatterns.md) — 内部实现视角的同名模式集
+- [交互引擎](../Contributor/contributor.InteractionManager.md) — 命中分层与分发优先级（H0/H1/L1/H3/L3/H5）

@@ -1,6 +1,6 @@
 # 覆盖层系统
 
-> [← 返回索引](index.md)
+> [← 返回索引](contributor.index.md)
 >
 > **视角**：本文写给要改动覆盖层推入、弹出与渲染逻辑的贡献者——覆盖层是一棵与根树并列的多根森林，所有权在 Screen，`InteractionManager` 只借引用做路由。本文回答了 `OverlayNode` 上各字段（`blocksMouse`、`dismissOnOutsideClick`、`primaryClass`）如何决定模态与外部关闭行为，同类替换与重新推送各做了什么，覆盖层在渲染和输入两条流水线里各排在根树的哪一侧。
 
@@ -91,7 +91,7 @@ overlays().remove  →  从树中分离 + 递归清理索引
 
 ## 相关文档
 
-- [交互引擎](InteractionManager.md) — 覆盖层 DFS 分发细节
-- [根树与层级系统](RootTreeAndLayers.md) — 渲染/输入流水线中的覆盖层
-- [元素系统](ElementSystem.md) — OverlayElement 基类
-- [Developer: 覆盖层与浮动元素](../Developer/Overlays.md) — 四象限的使用者口径
+- [交互引擎](contributor.InteractionManager.md) — 覆盖层 DFS 分发细节
+- [根树与层级系统](contributor.RootTreeAndLayers.md) — 渲染/输入流水线中的覆盖层
+- [元素系统](contributor.ElementSystem.md) — OverlayElement 基类
+- [Developer: 覆盖层与浮动元素](../Developer/developer.Overlays.md) — 四象限的使用者口径

@@ -1,6 +1,6 @@
 # 关键设计决策
 
-> [← 返回索引](index.md)
+> [← 返回索引](contributor.index.md)
 
 > **视角**：本文写给评审架构改动或好奇「框架为什么长这样」的贡献者——七项核心决策各自回答一个架构问题。本文回答了链式 API 为什么靠自界定泛型实现、事件为什么必须走单一入口、布局为什么是惰性的、覆盖层为什么是多根森林而不是栈、命中检测为什么分 H0/H1/L1/H3/L3/H5、外部关闭为什么排在分发之前、渲染与输入的顺序为什么互为镜像。每条决策只给理由与一句结论。
 
@@ -38,8 +38,8 @@
 
 ## 相关文档
 
-- [交互引擎](InteractionManager.md) — 决策 2、5、6 的实现细节
-- [覆盖层系统](OverlaySystem.md) — 决策 4 的实现细节
-- [根树与层级系统](RootTreeAndLayers.md) — 决策 7 的实现细节
-- [元素系统](ElementSystem.md) — 决策 1、3 的实现细节
-- [布局系统](LayoutSystem.md) — 决策 3（惰性布局）的算法细节
+- [交互引擎](contributor.InteractionManager.md) — 决策 2、5、6 的实现细节
+- [覆盖层系统](contributor.OverlaySystem.md) — 决策 4 的实现细节
+- [根树与层级系统](contributor.RootTreeAndLayers.md) — 决策 7 的实现细节
+- [元素系统](contributor.ElementSystem.md) — 决策 1、3 的实现细节
+- [布局系统](contributor.LayoutSystem.md) — 决策 3（惰性布局）的算法细节

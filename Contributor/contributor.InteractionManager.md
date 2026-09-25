@@ -1,6 +1,6 @@
 # 交互引擎
 
-> [← 返回索引](index.md)
+> [← 返回索引](contributor.index.md)
 
 > **视角**：本文写给要修改或排查输入路由的贡献者——所有鼠标、键盘、焦点与覆盖层事件都从 `InteractionManager` 这一个入口进入框架。本文回答了一次点击按什么优先级依次流过捕获、挂起、外部关闭、覆盖层与根树，命中检测 H0/H1/L1/H3/L3/H5 各层各管什么、该覆写哪一层，焦点与鼠标捕获的状态由谁持有和清除。
 
@@ -118,7 +118,7 @@ InteractionManager.active.requestMouseCapture(this);  // pendingCapture = this
 
 ## 相关文档
 
-- [元素系统](ElementSystem.md) — pressFlags 位标志定义
-- [覆盖层系统](OverlaySystem.md) — 覆盖层 DFS 分发
-- [根树与层级系统](RootTreeAndLayers.md) — 输入流水线
-- [Developer: 交互与事件](../Developer/Interaction.md) — 只想把 Screen 输入转发进来的使用侧口径
+- [元素系统](contributor.ElementSystem.md) — pressFlags 位标志定义
+- [覆盖层系统](contributor.OverlaySystem.md) — 覆盖层 DFS 分发
+- [根树与层级系统](contributor.RootTreeAndLayers.md) — 输入流水线
+- [Developer: 交互与事件](../Developer/developer.Interaction.md) — 只想把 Screen 输入转发进来的使用侧口径

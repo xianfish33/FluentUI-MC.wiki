@@ -1,12 +1,12 @@
 # 布局系统
 
-> [← 返回索引](index.md)
+> [← 返回索引](contributor.index.md)
 
 ---
 
 > **视角**：本文写给需要修改测量/排列逻辑、脏标记传播或三种容器（StackPanel、Canvas、EntryRow）行为的贡献者与维护者。本文回答了一次重排从哪里触发到哪里结束、坐标怎么换算、改哪个方法会波及谁、哪些写法绝对禁止。
 
-前置：[元素系统](ElementSystem.md)（`Element` 字段与 setter 定义在那里，dirty/setter/measure-arrange 机制以本文为权威）。
+前置：[元素系统](contributor.ElementSystem.md)（`Element` 字段与 setter 定义在那里，dirty/setter/measure-arrange 机制以本文为权威）。
 
 ## 惰性布局流水线
 
@@ -30,7 +30,7 @@
 
 （`scrollY` 同理作用于纵轴。）理解这个公式就能解释「父容器滚动后子元素命中区域跟着动」——因为 `isHit` 用的绝对坐标里扣掉了滚动量。
 
-锚点定位由 `Element` 上的 `record UIPoint(int x, int y)` 支持，并附带 `tl()`、`tr()`、`bl()`、`br()`、`center()` 五个便捷方法（细节见 [元素系统](ElementSystem.md#uipoint-锚点定位)）；Canvas 的锚点摆放会消费它们。
+锚点定位由 `Element` 上的 `record UIPoint(int x, int y)` 支持，并附带 `tl()`、`tr()`、`bl()`、`br()`、`center()` 五个便捷方法（细节见 [元素系统](contributor.ElementSystem.md#uipoint-锚点定位)）；Canvas 的锚点摆放会消费它们。
 
 ## OverflowMode 与滚动
 
@@ -42,7 +42,7 @@
 | `HIDDEN` | 用剪刀（scissor）裁剪，溢出部分既画不出也点不到 |
 | `SCROLL` | 裁剪 + 平滑滚动 + 可选滚动条 |
 
-裁剪的触发条件是「HIDDEN 或 SCROLL」二选一——StackPanel 在 `extractRenderState` 里用 `overflowMode == HIDDEN || overflowMode == SCROLL` 决定是否 `enableScissor`，命中侧的 `isMouseWithinClipBounds` 用同一条件保证被裁掉的区域不可命中。滚动要动起来还需要每帧推进：`Screen.tick()` 调 `InteractionManager.tick()`，后者对根树与覆盖层树全部节点调用 `tick()`（不看可见性），滚动插值就在各容器的 `tick()` 里完成（机制见 [元素系统](ElementSystem.md) 的滚动模型一节）。
+裁剪的触发条件是「HIDDEN 或 SCROLL」二选一——StackPanel 在 `extractRenderState` 里用 `overflowMode == HIDDEN || overflowMode == SCROLL` 决定是否 `enableScissor`，命中侧的 `isMouseWithinClipBounds` 用同一条件保证被裁掉的区域不可命中。滚动要动起来还需要每帧推进：`Screen.tick()` 调 `InteractionManager.tick()`，后者对根树与覆盖层树全部节点调用 `tick()`（不看可见性），滚动插值就在各容器的 `tick()` 里完成（机制见 [元素系统](contributor.ElementSystem.md) 的滚动模型一节）。
 
 ## StackPanel：线性堆叠
 
@@ -79,7 +79,7 @@ c.add(child, Anchor.BOTTOM_RIGHT, -8, -8); // 锚点 + 偏移（先 child.layout
 
 锚点共 9 个位置：`TOP_LEFT / TOP_CENTER / TOP_RIGHT / CENTER_LEFT / CENTER / CENTER_RIGHT / BOTTOM_LEFT / BOTTOM_CENTER / BOTTOM_RIGHT`，带偏移的重载会先调用 `child.layout()` 取到尺寸，再按锚点换算出左上角坐标并 `setPos`。`visible(v)` 会把可见性传播给所有子元素；`measure()` 是空实现——Canvas 不会替你算尺寸，宽高要么构造时给、要么外层容器定。
 
-有一处与 StackPanel 刻意不同：Canvas 的 `extractRenderState` 按**添加顺序**绘制子元素（后加的盖先加的），而不是像 `LayoutElement` 默认那样按 `zIndex` 排序。需要真正的浮在最上层时，请经 `overlays().push` 推入覆盖层，机制见 [覆盖层系统](OverlaySystem.md)。
+有一处与 StackPanel 刻意不同：Canvas 的 `extractRenderState` 按**添加顺序**绘制子元素（后加的盖先加的），而不是像 `LayoutElement` 默认那样按 `zIndex` 排序。需要真正的浮在最上层时，请经 `overlays().push` 推入覆盖层，机制见 [覆盖层系统](contributor.OverlaySystem.md)。
 
 ## EntryRow：标签 + 控件行
 
@@ -104,17 +104,17 @@ new EntryRow(fullWidth, leftWidth)
 
 ## 改动波及
 
-- 改 `markDirty()` 或 `layout()` 的触发条件，三种容器与全部 15 个组件的重排时机一起变，元素侧的字段语义（[元素系统](ElementSystem.md)）也要跟着核对。
+- 改 `markDirty()` 或 `layout()` 的触发条件，三种容器与全部 15 个组件的重排时机一起变，元素侧的字段语义（[元素系统](contributor.ElementSystem.md)）也要跟着核对。
 - 改 StackPanel 的测量/排列公式，会影响所有用它做表单与工具栏的界面；滚动步进（±v×20）与滚动条最小长（16）改动会单独波及滚动手感。
-- 改坐标换算（`getAbsoluteX/Y` 的累加或滚动扣除），会同时影响渲染定位与 `isHit` 命中——命中链根在 [交互引擎](InteractionManager.md)。
+- 改坐标换算（`getAbsoluteX/Y` 的累加或滚动扣除），会同时影响渲染定位与 `isHit` 命中——命中链根在 [交互引擎](contributor.InteractionManager.md)。
 - 改 EntryRow 的 `GAP`、`maxRightW` 默认值（260）或索引约定，会波及所有设置页的两列对齐。
-- 改 `OverflowMode` 的裁剪语义，会波及 StackPanel 渲染、命中裁剪与 `Canvas` 上叠放的可滚动面板（两棵树的绘制顺序见 [根树与层级系统](RootTreeAndLayers.md)）。
+- 改 `OverflowMode` 的裁剪语义，会波及 StackPanel 渲染、命中裁剪与 `Canvas` 上叠放的可滚动面板（两棵树的绘制顺序见 [根树与层级系统](contributor.RootTreeAndLayers.md)）。
 
 ## 相关文档
 
-- [元素系统](ElementSystem.md) — `Element`/`LayoutElement` 基类、setter 与 pressFlags 的定义处。
-- [交互引擎](InteractionManager.md) — 布局得到的几何如何进入碰撞检测与事件分发。
-- [覆盖层系统](OverlaySystem.md) — 需要浮在布局之上的内容该走 `overlays().push` 而非 Canvas 叠放。
-- [Developer: 动画](../Developer/Animation.md) — Animator 可以驱动数值属性做补间；布局本身不提供动画 API，尺寸变化仍走脏标记重排。
-- [Developer: 常见使用模式](../Developer/QuickStart.md#常见使用模式) — 设置页、表单、可拖拽面板等整页布局范例。
-- [Developer: 布局容器](../Developer/Layout.md) — 只想在界面里摆放控件时的使用侧口径
+- [元素系统](contributor.ElementSystem.md) — `Element`/`LayoutElement` 基类、setter 与 pressFlags 的定义处。
+- [交互引擎](contributor.InteractionManager.md) — 布局得到的几何如何进入碰撞检测与事件分发。
+- [覆盖层系统](contributor.OverlaySystem.md) — 需要浮在布局之上的内容该走 `overlays().push` 而非 Canvas 叠放。
+- [Developer: 动画](../Developer/developer.Animation.md) — Animator 可以驱动数值属性做补间；布局本身不提供动画 API，尺寸变化仍走脏标记重排。
+- [Developer: 常见使用模式](../Developer/developer.QuickStart.md#常见使用模式) — 设置页、表单、可拖拽面板等整页布局范例。
+- [Developer: 布局容器](../Developer/developer.Layout.md) — 只想在界面里摆放控件时的使用侧口径

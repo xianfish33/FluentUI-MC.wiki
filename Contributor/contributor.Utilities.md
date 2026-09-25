@@ -1,10 +1,10 @@
 # 工具类
 
-> [← 返回索引](index.md)
+> [← 返回索引](contributor.index.md)
 >
 > **视角**：向框架贡献代码的开发者——你写组件、调渲染或做颜色动画时，需要知道框架里两套颜色工具的分工与边界。本文回答了 `Colors` 和 `UIRenderUtil` 各自提供什么、`lerp`/`darken`/`alpha` 在边界输入下行为如何、改动这些方法会波及谁。
 
-前置：了解 [元素系统](ElementSystem.md) 中 Element 的渲染流程。
+前置：了解 [元素系统](contributor.ElementSystem.md) 中 Element 的渲染流程。
 
 ---
 
@@ -97,5 +97,5 @@
 
 ## 相关文档
 
-- [动画系统](Animation.md) — `Animator.get()` 的进度喂给 `Colors.lerp` 即得到颜色动画
-- [元素系统](ElementSystem.md) — Element 基类与渲染约定（颜色工具本身不在 Element 里，就在本文对应的两个类中）
+- [动画系统](contributor.Animation.md) — `Animator.get()` 的进度喂给 `Colors.lerp` 即得到颜色动画
+- [元素系统](contributor.ElementSystem.md) — Element 基类与渲染约定（颜色工具本身不在 Element 里，就在本文对应的两个类中）
