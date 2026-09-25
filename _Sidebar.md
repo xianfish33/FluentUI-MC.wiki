@@ -1,6 +1,6 @@
 **文档中心**
 
-- [FluentUI 文档中心](Index.md)
+- [FluentUI 文档中心](Home.md)
 
 **开发者指南**
 
