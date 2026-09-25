@@ -39,7 +39,7 @@ Element<T>                                几何、命中、输入回调
 
 ## 链式 API
 
-看清层次之后，搭界面就靠链式 API：`Element` 上修改状态的方法都返回自身（自界定泛型把它转成具体子类型），所以能一路点下去。下面这段把一个按钮的文案、动作、外边距、层级一次配好，并演示禁用：
+搭界面就靠链式 API：`Element` 上修改状态的方法都返回自身（自界定泛型把它转成具体子类型），所以能一路点下去。下面这段把一个按钮的文案、动作、外边距、层级一次配好，并演示禁用：
 
 ```java
 Button save = new Button("保存", 120, 24)
@@ -55,11 +55,11 @@ save.setEnabled(false);   // setEnabled 返回 void，是单独调用的状态�
 
 ---
 
-## 静态文本：Text 配方（全库权威）
+## 静态文本：Text 配方
 
 框架**没有内置任何静态文本组件**：源码中没有对应的类声明，画一行静态文字的正确做法是自己写一个继承 `Element` 的小类，用元素的 `font` 字段调用绘制接口。下面这份实现是全库统一的配方：其他文档里的 `new Text(...)` 都指它，本文内部也直接使用它；要改构造签名，所有引用处都要跟着改。
 
-绘制接口不是臆造的：`Button` 画按钮文字用的就是 `GuiGraphicsExtractor` 的 `e.text(font, 文本, x, y, color)`——先 `font.width(...)` 量出文字宽度做水平居中，再调 `e.text(...)`；`ListView` 画行文字同样调 `e.text(...)`，传的是 `String`。`Text` 照这条真实路径实现：
+画文字使用 Minecraft 自带的 `GuiGraphicsExtractor` 的 `e.text(font, 文本, x, y, color)` 即可，先 `font.width(...)` 量出文字宽度做水平居中，再调 `e.text(...)`；`ListView` 画行文字同样调 `e.text(...)`，传的是 `String`。`Text` 照这条真实路径实现：
 
 ```java
 public class Text extends Element<Text> {
@@ -79,14 +79,14 @@ public class Text extends Element<Text> {
     }
 
     @Override public void extractRenderState(GuiGraphicsExtractor e, int mx, int my, float d) {
-        if (!visible || font == null) return;   // 与 Button 同款守卫：没字体不画
+        if (!visible || font == null) return;
         layout();
         e.text(font, content, getAbsoluteX(), getAbsoluteY(), color);
     }
 }
 ```
 
-`measure()` 在字体缺失时回退到游戏默认字体再按 `font.lineHeight` 定高——这个回退与 `MessageFlyout` 的做法一致，所以 `new Text("Resolution", 120)` 不额外 `.font(font)` 也能画。`extractRenderState` 顶部的守卫照抄 `Button` 开头的模式；`measure()` 本身可空——如果你在构造器里就把宽高定死了，留一个空实现也可以。用法与普通组件相同：`root.add(new Text("标题", 200))`。
+`measure()` 在字体缺失时回退到游戏默认字体再按 `font.lineHeight` 定高，这个回退与 `MessageFlyout` 的做法一致，所以 `new Text("Resolution", 120)` 不额外 `.font(font)` 也能画。`extractRenderState` 顶部的守卫照抄开头的模式；`measure()` 本身可空，如果你在构造器里就把宽高定死了，留一个空实现也可以。用法与普通组件相同：`root.add(new Text("标题", 200))`。
 
 ---
 
